@@ -352,7 +352,9 @@ def main():
             }
 
             post_job_to_slack(status_job, channel_type="all")
-            post_job_to_slack(status_job, channel_type="fresher")
+            # Only post twice when a separate fresher channel exists.
+            if os.getenv("SLACK_WEBHOOK_FRESHER"):
+                post_job_to_slack(status_job, channel_type="fresher")
             log("STATUS | No new relevant jobs found in the last 6 hours")
 
             # reset timer so it does not notify every hour after threshold

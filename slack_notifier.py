@@ -11,7 +11,8 @@ WEBHOOK_ALL = os.getenv("SLACK_WEBHOOK_ALL")
 
 def _get_webhook(channel_type: str) -> str:
     if channel_type == "fresher":
-        webhook = WEBHOOK_FRESHER
+        # One-channel setups: intern/new-grad jobs go to the main channel.
+        webhook = WEBHOOK_FRESHER or WEBHOOK_ALL
     elif channel_type == "all":
         webhook = WEBHOOK_ALL
     else:
