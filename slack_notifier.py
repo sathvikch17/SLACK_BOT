@@ -24,13 +24,32 @@ def _get_webhook(channel_type: str) -> str:
     return webhook
 
 
-def _build_payload(job: dict) -> dict:
-    text = (
-        f"*{job['title']}*\n"
-        f"Company: {job['company']}\n"
-        f"Location: {job['location']}\n"
-        f"{job['url']}"
-    )
+def _build_payload(job: dict, score: dict = None, tier: str = None) -> dict:
+    lines = []
+
+    if score:
+        if score.get("decision") == "high":
+            lines.append(":fire: *HIGH PRIORITY*")
+        else:
+            lines.append(":eyes: *CHECK*")
+
+    lines.append(f"*{job.get('title', '')}*")
+    company_line = f"Company: {job.get('company', '')}"
+    if tier:
+        company_line += "  (MNC)" if tier == "mnc" else "  (startup / mid-size)"
+    lines.append(company_line)
+    lines.append(f"Location: {job.get('location', '')}")
+    lines.append(job.get("url", ""))
+
+    if score:
+        if score.get("skills"):
+            lines.append("Skills matched: " + ", ".join(score["skills"]))
+        if score.get("level"):
+            lines.append("Level: " + ", ".join(score["level"]))
+        for flag in score.get("flags") or []:
+            lines.append(f":warning: {flag}")
+
+    text = "\n".join(lines)
 
     # Job-board APIs (Remote OK, Remotive, Jobicy, Himalayas, ...)
     # require crediting them as the source in exchange for free API access.
@@ -75,9 +94,9 @@ def _post_with_retries(webhook: str, payload: dict, retries: int = 3) -> None:
     raise RuntimeError(f"Slack webhook failed after {retries} retries.")
 
 
-def post_job_to_slack(job, channel_type):
+def post_job_to_slack(job, channel_type, score=None, tier=None):
     webhook = _get_webhook(channel_type)
-    payload = _build_payload(job)
+    payload = _build_payload(job, score=score, tier=tier)
     _post_with_retries(webhook, payload, retries=3)
 
 def post_status_to_slack(message):

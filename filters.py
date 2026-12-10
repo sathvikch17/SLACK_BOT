@@ -1,399 +1,251 @@
-ROLE_KEYWORDS = [
-    # Core DV / verification
-    "design verification",
-    "verification engineer",
-    "dv engineer",
-    "formal verification",
-    "soc verification",
-    "cpu verification",
-    "asic verification",
-    "fpga verification",
-    "emulation engineer",
-    "verification",
-    "formal",
-    "emulation",
+"""
+Job scoring rules for an entry-level embedded / firmware job search.
 
-    # RTL / design
-    "rtl design",
-    "rtl engineer",
-    "rtl",
-    "asic design engineer",
-    "asic development engineer",
-    "asic front-end",
-    "front-end design",
-    "soc design",
-    "soc/asic",
-    "asic",
-    "soc",
+Pipeline (see main.py):
+  1. title_matches()        cheap title check, before any extra requests
+  2. title_hard_reject()    level / wrong-lane / intern titles and excluded companies
+  3. score_job()            full check on title + description:
+       - any negative keyword            -> "skip"
+       - level word + >= 2 skill keywords -> "high"
+       - >= 1 skill keyword               -> "check"
+       - otherwise                        -> "skip"
+     Soft flags never drop a job; they are shown in the Slack post.
 
-    # Embedded / firmware
-    "embedded system engineer",
-    "embedded systems engineer",
-    "embedded software engineer",
-    "embedded engineer",
-    "firmware engineer",
-    "embedded firmware",
-    "firmware",
-    "embedded",
-    "bare metal",
-    "bare-metal",
-    "device driver",
-    "kernel",
-    "linux kernel",
-    "embedded linux",
-    "rtos",
-    "freertos",
-    "zephyr",
-    "threadx",
-    "vxworks",
-    "qnx",
-    "real-time operating system",
-    "real time operating system",
-    "real-time software",
-    "real time software",
-    "real-time embedded",
-    "real-time systems",
-    "bsp",
-    "board support package",
-    "bootloader",
-    "u-boot",
-    "yocto",
-    "microcontroller",
-    "mcu",
-    "autosar",
-    "flight software",
-    "avionics software",
-    "low-level software",
-    "low level software",
-    "systems software",
-    "hardware-software integration",
-    "dsp engineer",
+Edit the lists below to tune what gets posted.
+"""
+import re
 
-    # CPU / architecture / silicon-specific useful signals
-    "riscv",
-    "risc-v",
-    "cpu",
-    "silicon engineering",
-    "dft engineer",
-    "scan",
-    "bringup",
-    "bring-up"
+
+def _rx(patterns, flags=re.IGNORECASE):
+    return [(label, re.compile(p, flags)) for label, p in patterns]
+
+
+# ---------------------------------------------------------------------------
+# 1. TITLES (any one of these must match the job title)
+#    Covers: Firmware Engineer (I), Software Engineer I - Firmware, Junior /
+#    Associate Firmware or Embedded Software Engineer, Embedded Software
+#    Engineer I, Software Engineer - Embedded Systems (Entry Level), Embedded
+#    Firmware Engineer, Embedded Systems Engineer, Early Career / New Grad /
+#    2027 New Grad Firmware, Embedded Firmware Test Engineer,
+#    Hardware/Firmware Engineer.
+# ---------------------------------------------------------------------------
+_TITLE_LANE = re.compile(r"\b(firmware|embedded)\b", re.IGNORECASE)
+_TITLE_ROLE = re.compile(r"\b(engineer|engineering|developer|programmer|grad|graduate)\b", re.IGNORECASE)
+
+
+def title_matches(title: str) -> bool:
+    t = title or ""
+    return bool(_TITLE_LANE.search(t) and _TITLE_ROLE.search(t))
+
+
+# ---------------------------------------------------------------------------
+# 2. SKILL KEYWORDS (counted in title + description)
+# ---------------------------------------------------------------------------
+SKILL_PATTERNS = _rx([
+    # Core
+    ("STM32", r"\bstm32"),
+    ("ARM Cortex-M", r"\bcortex[- ]?m\d*\b"),
+    ("bare-metal", r"\bbare[- ]?metal\b"),
+    ("register-level", r"\bregister[- ]level\b"),
+    ("embedded C", r"\bembedded c\b(?!\+\+|#)|\bembedded c/c\+\+"),
+    ("microcontroller", r"\bmicro-?controllers?\b"),
+    ("MCU", r"\bmcus?\b"),
+    # Interfaces
+    ("UART", r"\buarts?\b"),
+    ("SPI", r"\bspi\b"),
+    ("I2C", r"\bi2c\b|\bi²c\b|\biic\b"),
+    ("GPIO", r"\bgpios?\b"),
+    ("DMA", r"\bdma\b"),
+    ("interrupts", r"\binterrupts?\b"),
+    ("NVIC", r"\bnvic\b"),
+    # RTOS
+    ("Zephyr", r"\bzephyr\b"),
+    ("FreeRTOS", r"\bfreertos\b"),
+    ("RTOS", r"\brtos\b"),
+    # Hardware
+    ("board bring-up", r"\bbring[- ]?up\b"),
+    ("oscilloscope", r"\boscilloscopes?\b"),
+    ("logic analyzer", r"\blogic analy[sz]ers?\b"),
+    ("SWD", r"\bswd\b"),
+    ("JTAG", r"\bjtag\b"),
+    ("schematics", r"\bschematics?\b"),
+    ("datasheets", r"\bdata ?sheets?\b"),
+    ("KiCad", r"\bkicad\b"),
+    # Platforms
+    ("ESP32", r"\besp32\b"),
+    ("sensor integration", r"\bsensor integration\b"),
+    ("IoT", r"\biot\b"),
+    ("WiFi telemetry", r"\bwi-?fi\b.{0,40}\btelemetry\b|\btelemetry\b.{0,40}\bwi-?fi\b"),
+    # Secondary (Linux / vision)
+    ("Jetson", r"\bjetson\b"),
+    ("embedded Linux", r"\bembedded linux\b"),
+    ("Raspberry Pi", r"\braspberry pi\b"),
+    ("device tree", r"\bdevice[- ]tree\b"),
+    ("systemd", r"\bsystemd\b"),
+    ("camera sync", r"\bcamera sync"),
+    ("sensor fusion", r"\bsensor fusion\b"),
+])
+
+MIN_SKILLS_HIGH = 2
+MIN_SKILLS_CHECK = 1
+
+
+# ---------------------------------------------------------------------------
+# 3. LEVEL WORDS (boost)
+# ---------------------------------------------------------------------------
+LEVEL_PATTERNS = _rx([
+    ("new grad", r"\bnew[- ]grad(uate)?s?\b"),
+    ("recent graduate", r"\brecent(ly)? grad(uate|uated)?s?\b"),
+    ("entry level", r"\bentry[- ]level\b"),
+    ("early career", r"\bearly[- ]career\b"),
+    ("0-2 years", r"\b0\s*(-|–|to)\s*2\+?\s*(years|yrs)\b"),
+    ("0-3 years", r"\b0\s*(-|–|to)\s*3\+?\s*(years|yrs)\b"),
+    ("1-3 years", r"\b1\s*(-|–|to)\s*3\+?\s*(years|yrs)\b"),
+    ("internships count", r"\binternships?\b.{0,60}\b(count|considered|qualify)\b"),
+    ("coursework or projects", r"\bcoursework\b"),
+    ("projects, hobbies", r"\bprojects?,?\s*(and|or)?\s*hobb(y|ies)\b|\bhobby projects?\b"),
+    ("December 2026", r"\bdec(ember)?\.?\s*2026\b"),
+    ("2027 graduates", r"\b2027\b.{0,20}\bgrad(uate|uates|uating|s)?\b|\bgrad(uate|uates|uating)?\b.{0,20}\b2027\b"),
+])
+
+# Level words that only count when they are in the TITLE (descriptions often
+# say things like "we hire at junior and senior levels").
+TITLE_LEVEL_PATTERNS = _rx([
+    ("junior", r"\bjunior\b|\bjr\.?\b"),
+    ("associate", r"\bassociate\b"),
+    ("Engineer I", r"\b(engineer|developer)\s*(i|1)\b(?!\w)"),
+    ("entry level", r"\bentry\b"),
+])
+
+
+# ---------------------------------------------------------------------------
+# 4. NEGATIVES (drop automatically)
+# ---------------------------------------------------------------------------
+# Checked against the TITLE only.
+TITLE_NEGATIVE_PATTERNS = _rx([
+    ("senior-level title", r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|architect|distinguished)\b"),
+    ("wrong lane (FPGA/RTL/ASIC)", r"\b(fpga|rtl|vhdl|verilog|asic|uvm)\b"),
+    ("intern / co-op", r"\b(intern|internship|co-?op)\b|\bsummer\s*2027\b"),
+])
+
+# Checked against the DESCRIPTION (and title).
+TEXT_NEGATIVE_PATTERNS = _rx([
+    ("5+ years required", r"\b([5-9]|1\d)\s*\+\s*(years|yrs)\b|\b([5-9]|1\d)\s*(or more|plus)\s*(years|yrs)\b|\bminimum (of )?([5-9]|1\d)\s*(years|yrs)\b|\bat least ([5-9]|1\d)\s*(years|yrs)\b"),
+    ("US citizenship", r"\bu\.?\s?s\.?\s+citizen(s|ship)?\b|\bus citizen(s|ship)?\b|\bunited states citizen(s|ship)?\b"),
+    ("US person", r"\bu\.?\s?s\.?\s+persons?\b"),
+    ("green card", r"\bgreen card\b"),
+    ("permanent resident", r"\bpermanent residen(t|ts|cy)\b"),
+    ("ITAR", r"\bitar\b"),
+    ("security clearance", r"\bsecurity clearance\b|\bclearance (is )?required\b|\bactive (secret |ts |top secret )?clearance\b|\bts/sci\b|\btop secret\b"),
+    ("no sponsorship (now or future)", r"sponsor\w*[^.]{0,100}\bnow or in the future\b|\bnow or in the future\b[^.]{0,100}sponsor\w*"),
+    ("will not sponsor", r"\bwill not (provide |offer )?sponsor"),
+    ("needs indefinite/permanent work auth", r"\b(indefinite|permanent)\s+(u\.?s\.?\s+)?work authori[sz]ation\b"),
+    ("defense (warfighter)", r"\bwarfighters?\b"),
+])
+# Case-sensitive (so "trade secret" or "dod" inside words do not match).
+TEXT_NEGATIVE_PATTERNS += _rx([
+    ("Secret clearance", r"\bSecret\b"),
+    ("defense (DoD)", r"\bDoD\b"),
+], flags=0)
+
+# Excluded employers (defense and space). Matched against the company name.
+EXCLUDED_COMPANIES = [
+    "anduril", "lockheed", "l3harris", "l3 harris", "raytheon", "rtx",
+    "northrop", "shield ai", "booz allen", "spacex", "blue origin",
 ]
 
 
-# Regexes used by main.py as the first, fast title-only filter.
-# A job title must match at least one of these to be considered at all.
-TITLE_PATTERNS = [
-    # VLSI / silicon
-    r"\bverification\b",
-    r"\brtl\b",
-    r"\basic\b",
-    r"\bsoc\b",
-    r"\brisc[- ]?v\b",
-    r"\bcpu\b",
-    r"\bemulation\b",
-    r"\bformal\b",
-    r"\bfpga\b",
-    r"\bdft\b",
+# ---------------------------------------------------------------------------
+# 5. SOFT FLAGS (keep, but tag in Slack)
+# ---------------------------------------------------------------------------
+SOFT_FLAG_PATTERNS = _rx([
+    ("export control", r"\bexport control"),
+    ("visa sponsorship not available (OK for OPT, risky for H-1B)",
+     r"\b(visa )?sponsorship (is )?not (available|offered|provided)\b|\b(unable|not able) to sponsor\b|\bdoes not (offer|provide) (visa )?sponsorship\b|\bno (visa )?sponsorship\b"),
+    ("contract role, confirm W-2 for OPT", r"\bc2c\b|\bcorp[- ]to[- ]corp\b|\bw-?2\b|\bcontract[- ]to[- ]hire\b|\bcontract (role|position|assignment|basis)\b|\b\d+\s*(month|mo)\s*contract\b"),
+    ("3+ years asked (stretch)", r"\b[34]\s*\+\s*(years|yrs)\b|\b[34]\s*(or more|plus)\s*(years|yrs)\b"),
+])
+SOFT_FLAG_PATTERNS += _rx([("EAR (export)", r"\bEAR\b")], flags=0)
 
-    # Embedded / firmware
-    r"\bembedded\b",
-    r"\bfirmware\b",
-    r"\bf/w\b",
-    r"\brtos\b",
-    r"\bfreertos\b",
-    r"\bzephyr\b",
-    r"\bthreadx\b",
-    r"\bvxworks\b",
-    r"\bqnx\b",
-    r"\breal[- ]time (?:os|operating system|software|systems?)\b",
-    r"\bbsp\b",
-    r"\bboard support\b",
-    r"\bboot ?loaders?\b",
-    r"\bu-boot\b",
-    r"\bdevice drivers?\b",
-    r"\b(?:linux )?kernel\b",
-    r"\bembedded linux\b",
-    r"\byocto\b",
-    r"\bmicrocontrollers?\b",
-    r"\bmcus?\b",
-    r"\bbare[- ]metal\b",
-    r"\bautosar\b",
-    r"\bflight software\b",
-    r"\bavionics software\b",
-    r"\blow[- ]level software\b",
-    r"\bhw/sw\b",
-    r"\bhardware[- /]software\b",
-    r"\biot\b",
+STAFFING_FIRMS = [
+    "randstad", "aerotek", "teksystems", "insight global", "kforce", "robert half",
+    "actalent", "apex systems", "collabera", "kelly services", "adecco",
+    "manpower", "experis", "jobot", "cybercoders", "motion recruitment",
+    "beacon hill", "hays", "modis", "akkodis", "yoh", "pinnacle group",
 ]
 
 
-ROLE_NEGATIVE_KEYWORDS = [
-    # Business / non-engineering
-    "marketing",
-    "sales",
-    "business development",
-    "account executive",
-    "account manager",
-    "finance",
-    "legal",
-    "human resources",
-    "people operations",
-    "recruiting",
-    "talent acquisition",
-    "public relations",
-    "communications",
-    "brand",
-    "social media",
-    "content creator",
-    "content strategist",
-    "creative director",
-    "video producer",
-    "producer",
-    "policy associate",
-    "corporate development",
-    "chief of staff",
-
-    # Operations / support / manufacturing-floor noise
-    "warehouse",
-    "shipping",
-    "forklift",
-    "facilities",
-    "supply chain",
-    "material associate",
-    "materials associate",
-    "production associate",
-    "workplace associate",
-    "fleet technician",
-    "technician",
-    "operator",
-    "coordinator",
-    "project coordinator",
-    "customer support",
-    "technical support",
-    "support specialist",
-
-    # Roles usually outside your target
-    "mechanical engineer",
-    "propulsion",
-    "thermal engineer",
-    "cad engineer",
-    "librarian",
-    "retail",
-    "store",
-    "analog layout",
-    "quality inspector",
-    "supplier quality",
-    "quality engineer",
-    "vehicle test",
-    "offensive security",
-    "devops",
-    "full stack",
-    "backend",
-    "software engineer - backend",
-    "software engineer - full stack",
-    "manufacturing",
-
-    # Very noisy generic titles seen in your runs
-    "federal materials associate",
-    "associate director",
-    "satellite policy associate"
-]
+def _hits(patterns, text):
+    return [label for label, rx in patterns if rx.search(text)]
 
 
-ENTRY_LEVEL_KEYWORDS = [
-    "new grad",
-    "new graduate",
-    "university graduate",
-    "college graduate",
-    "entry level",
-    "early career",
-    "engineer i",
-    "graduate",
-    "0 years",
-    "0-1 years",
-    "0 to 1 years",
-    "1 year",
-    "1+ year",
-    "associate engineer"
-]
+def excluded_company(company: str) -> bool:
+    c = (company or "").lower()
+    return any(name in c for name in EXCLUDED_COMPANIES)
 
 
-INTERN_KEYWORDS = [
-    "intern",
-    "internship",
-    "co-op",
-    "coop",
-    "student"
-]
+def title_hard_reject(title: str):
+    """Return the reason string if the title alone rules the job out."""
+    hits = _hits(TITLE_NEGATIVE_PATTERNS, title or "")
+    return hits[0] if hits else None
 
 
-MID_LEVEL_KEYWORDS = [
-    "2 years",
-    "2+ years",
-    "3 years",
-    "3+ years",
-    "4 years",
-    "4+ years",
-    "ii",
-    "engineer 2"
-]
+def score_job(job: dict) -> dict:
+    """
+    Returns {"decision": "high"|"check"|"skip", "reason", "skills", "level", "flags"}.
+    """
+    title = job.get("title") or ""
+    desc = job.get("description") or ""
+    company = job.get("company") or ""
+    text = f"{title}\n{desc}"
 
+    result = {"decision": "skip", "reason": "", "skills": [], "level": [], "flags": []}
 
-SENIOR_LEVEL_KEYWORDS = [
-    "senior",
-    "staff",
-    "principal",
-    "director",
-    "manager",
-    "lead",
-    "architect",
-    "distinguished"
-]
+    if not title_matches(title):
+        result["reason"] = "title not in embedded/firmware lane"
+        return result
 
+    if excluded_company(company):
+        result["reason"] = "excluded company (defense/space)"
+        return result
 
-def is_relevant_role(title: str, description: str = "") -> bool:
-    title = (title or "").lower().strip()
-    description = (description or "").lower().strip()
-    text = f"{title} {description}"
+    reject = title_hard_reject(title)
+    if reject:
+        result["reason"] = reject
+        return result
 
-    # Strong positive title signals should pass even if description contains noisy words
-    strong_title_signals = [
-        "design verification",
-        "verification engineer",
-        "formal verification",
-        "soc verification",
-        "cpu core design verification",
-        "cpu verification",
-        "asic verification",
-        "silicon design verification",
-        "ip verification",
-        "subsystem verification",
-        "functional verification",
-        "rtl design",
-        "rtl/logic design",
-        "rtl logic design",
-        "rtl engineer",
-        "asic design",
-        "soc silicon design",
-        "soc design",
-        "dft verification",
-        "emulation engineer",
-        "fpga prototyping",
-        "firmware engineer",
-        "firmware developer",
-        "embedded systems",
-        "embedded software",
-        "embedded engineer",
-        "embedded developer",
-        "embedded firmware",
-        "embedded linux",
-        "rtos",
-        "freertos",
-        "zephyr",
-        "bsp engineer",
-        "board support package",
-        "bootloader",
-        "device driver",
-        "kernel engineer",
-        "flight software",
-        "autosar",
-    ]
+    negatives = _hits(TEXT_NEGATIVE_PATTERNS, text)
+    if negatives:
+        result["reason"] = "negative: " + ", ".join(negatives)
+        return result
 
-    if any(good in title for good in strong_title_signals):
-        return True
+    skills = _hits(SKILL_PATTERNS, text)
+    level = _hits(LEVEL_PATTERNS, text)
+    level += [l for l in _hits(TITLE_LEVEL_PATTERNS, title) if l not in level]
+    flags = _hits(SOFT_FLAG_PATTERNS, text)
 
-    # Hard reject obvious non-engineering noise based mainly on title
-    title_blocked = [
-        "marketing",
-        "sales",
-        "business development",
-        "account executive",
-        "account manager",
-        "finance",
-        "legal",
-        "human resources",
-        "people operations",
-        "recruiting",
-        "talent acquisition",
-        "public relations",
-        "communications",
-        "brand",
-        "social media",
-        "content creator",
-        "content strategist",
-        "creative director",
-        "video producer",
-        "producer",
-        "policy associate",
-        "corporate development",
-        "chief of staff",
-        "warehouse",
-        "shipping",
-        "forklift",
-        "facilities",
-        "supply chain",
-        "material associate",
-        "materials associate",
-        "production associate",
-        "workplace associate",
-        "fleet technician",
-        "operator",
-        "coordinator",
-        "project coordinator",
-        "customer support",
-        "support specialist",
-        "devops",
-        "full stack",
-        "backend",
-        "software engineer - backend",
-        "software engineer - full stack",
-        "manufacturing",
-        "quality inspector",
-        "supplier quality",
-    ]
+    comp_l = company.lower()
+    if any(f in comp_l or f in desc.lower()[:600] for f in STAFFING_FIRMS):
+        flags.append("staffing agency, confirm W-2 for OPT")
 
-    if any(bad in title for bad in title_blocked):
-        return False
+    result.update(skills=skills, level=level, flags=flags)
 
-    # Softer negatives should only reject if title has no strong hardware/DV signal
-    soft_blocked = [
-        "mechanical engineer",
-        "propulsion",
-        "thermal engineer",
-        "analog layout",
-        "vehicle test",
-        "offensive security",
-        "retail",
-        "store",
-        "technician",
-    ]
+    if not desc.strip():
+        # Title matched and passed title checks, but we could not read the
+        # posting, so send it for a manual look rather than drop it.
+        result["decision"] = "check"
+        result["flags"] = flags + ["could not read the job description"]
+        result["reason"] = "no description"
+        return result
 
-    if any(bad in title for bad in soft_blocked):
-        return False
+    if level and len(skills) >= MIN_SKILLS_HIGH:
+        result["decision"] = "high"
+    elif len(skills) >= MIN_SKILLS_CHECK:
+        result["decision"] = "check"
+    else:
+        result["reason"] = "no skill keywords in posting"
 
-    # Must contain at least one positive signal in title or description
-    return any(word in text for word in ROLE_KEYWORDS)
-
-
-def get_seniority_bucket(title: str, description: str = "") -> str:
-    title = (title or "").lower().strip()
-    description = (description or "").lower().strip()
-    text = f"{title} {description}"
-
-    if any(word in text for word in INTERN_KEYWORDS):
-        return "intern"
-
-    if any(word in text for word in ENTRY_LEVEL_KEYWORDS):
-        return "entry_level"
-
-    if any(word in text for word in SENIOR_LEVEL_KEYWORDS):
-        return "senior"
-
-    if any(word in text for word in MID_LEVEL_KEYWORDS):
-        return "mid"
-
-    return "mid"
+    return result
 
 
 def is_us_location(location: str) -> bool:

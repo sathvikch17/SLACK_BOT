@@ -1,4 +1,5 @@
 import re
+import html
 import time
 import requests
 from bs4 import BeautifulSoup
@@ -21,19 +22,13 @@ MAX_JOBS_PER_SEARCH_TERM = 60
 # Pause before every Workday API page request (seconds).
 WORKDAY_REQUEST_DELAY = 0.75
 
-# Extra title keywords added to the per-company prefilters below so that
-# embedded / firmware / RTOS roles are not dropped before main.py sees them.
-EMBEDDED_TITLE_KEYWORDS = [
-    "embedded", "firmware", "rtos", "freertos", "zephyr", "threadx",
-    "vxworks", "qnx", "real-time", "bsp", "board support", "bootloader",
-    "device driver", "kernel", "embedded linux", "yocto", "microcontroller",
-    "mcu", "bare metal", "bare-metal", "autosar", "flight software",
-    "low-level", "low level",
-]
+# Title prefilter used inside some company fetchers (the full rules are in
+# filters.py; every title must contain one of these anyway).
+EMBEDDED_TITLE_KEYWORDS = ["embedded", "firmware"]
 
 # Default keyword searches for search-capable sources (Workday sites and
 # job-board APIs) when companies.json does not give "search_terms".
-DEFAULT_SEARCH_TERMS = ["embedded", "firmware", "rtos", "fpga"]
+DEFAULT_SEARCH_TERMS = ["firmware", "embedded"]
 
 
 def _build_session() -> requests.Session:
@@ -90,7 +85,7 @@ def _normalize_smartrecruiters_url(job: dict, company_slug: str) -> str:
 
 # ---------------- GREENHOUSE ----------------
 def fetch_greenhouse_jobs(board_token: str, company_name: str):
-    url = f"https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs"
+    url = f"https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true"
     response = SESSION.get(url, timeout=20)
     response.raise_for_status()
 
@@ -111,7 +106,7 @@ def fetch_greenhouse_jobs(board_token: str, company_name: str):
             "title": title,
             "location": location,
             "url": absolute_url,
-            "description": "",
+            "description": _strip_html(html.unescape(job.get("content") or "")),
             "source": "greenhouse"
         })
 
@@ -134,11 +129,12 @@ def fetch_lever_jobs(company_token: str, company_name: str):
         categories = job.get("categories", {}) or {}
         location = categories.get("location", "").strip()
 
-        description = (
-            job.get("descriptionPlain", "") or
-            job.get("description", "") or
-            ""
-        )
+        parts = [job.get("descriptionPlain") or _strip_html(job.get("description", ""))]
+        for block in job.get("lists") or []:
+            parts.append(block.get("text", ""))
+            parts.append(_strip_html(block.get("content", "")))
+        parts.append(job.get("additionalPlain") or "")
+        description = "\n".join(p for p in parts if p)
 
         jobs.append({
             "company": company_name,
@@ -193,7 +189,9 @@ def fetch_smartrecruiters_jobs(company_slug: str, company_name: str):
                 "location": location,
                 "url": absolute_url,
                 "description": description,
-                "source": "smartrecruiters"
+                "source": "smartrecruiters",
+                "detail_type": "smartrecruiters",
+                "detail_url": f"https://api.smartrecruiters.com/v1/companies/{company_slug}/postings/{job.get('id')}"
             })
 
             if len(jobs) >= MAX_JOBS_PER_COMPANY:
@@ -514,8 +512,10 @@ def fetch_workday_jobs(base_url: str, company_name: str, search_terms=None):
                     "title": title,
                     "location": location,
                     "url": absolute_url,
-                    "description": description_text,
-                    "source": "workday"
+                    "description": "",
+                    "source": "workday",
+                    "detail_type": "workday",
+                    "detail_url": f"{working_api_url[:-len('/jobs')]}/{external_path}" if external_path else ""
                 })
 
             offset += limit
@@ -789,16 +789,7 @@ def fetch_google_jobs(base_url: str, company_name: str):
     from urllib.parse import urlencode
     import json
 
-    queries = [
-        "silicon",
-        "design verification",
-        "rtl",
-        "asic",
-        "firmware",
-        "embedded",
-        "fpga",
-        "hardware"
-    ]
+    queries = ["firmware", "embedded"]
 
     jobs = []
     seen = set()
@@ -984,12 +975,7 @@ def fetch_amd_jobs(base_url: str, company_name: str):
 
     page = 1
 
-    hw_keywords = [
-        "design verification engineer", "verification engineer", "Verification Design Engineer", "Silicon Design Engineer",
-        "rtl", "asic", "soc", "cpu", "gpu", "ASIC Design Verification Engineer", "ASIC Verification Engineer", "Silicon Design Verification Engineer",
-        "silicon", "pre-silicon", "post-silicon", "Hardware Engineering",
-        "firmware", "embedded", "fpga", "dft", "emulation"
-    ] + EMBEDDED_TITLE_KEYWORDS
+    hw_keywords = EMBEDDED_TITLE_KEYWORDS
 
     blocked_keywords = [
         "ai & society", "society", "social science",
@@ -1091,409 +1077,6 @@ def fetch_amd_jobs(base_url: str, company_name: str):
     return jobs
 
 # ---------------- QUALCOMM (Eightfold API) ----------------
-def fetch_qualcomm_jobs(base_url: str, company_name: str):
-    jobs = []
-    seen = set()
-
-    start = 0
-    page_size = 20
-
-    allowed_keywords = [
-        "design verification",
-        "verification engineer",
-        "formal verification",
-        "asic",
-        "soc",
-        "rtl",
-        "cpu",
-        "gpu",
-        "firmware",
-        "embedded",
-        "fpga",
-        "silicon",
-        "pre-silicon",
-        "post-silicon",
-        "dft",
-        "emulation",
-        "validation",
-        "physical design",
-        "microarchitecture",
-        "micro-architecture",
-        "risc-v",
-        "pcie",
-        "cxl",
-        "memory subsystem",
-        "hbm",
-        "lpddr"
-    ] + EMBEDDED_TITLE_KEYWORDS
-
-    blocked_keywords = [
-        "attorney",
-        "legal",
-        "recruiter",
-        "talent acquisition",
-        "product manager",
-        "product management",
-        "program manager",
-        "business",
-        "finance",
-        "marketing",
-        "sales",
-        "government affairs",
-        "operations manager",
-        "contract management",
-        "administration",
-        "hr",
-        "customer success"
-    ]
-
-    while True:
-        url = (
-            "https://careers.qualcomm.com/api/pcsx/search"
-            f"?domain=qualcomm.com"
-            f"&query="
-            f"&location="
-            f"&start={start}"
-            f"&sort_by=timestamp"
-        )
-
-        try:
-            response = SESSION.get(url, timeout=20)
-            response.raise_for_status()
-            data = response.json()
-        except Exception as e:
-            print(f"{company_name} Qualcomm API error: {e}")
-            break
-
-        positions = data.get("data", {}).get("positions", [])
-
-        if not positions:
-            break
-
-        for job in positions:
-            title = (job.get("name") or "").strip()
-            job_id = str(job.get("id") or "").strip()
-
-            if not title:
-                continue
-
-            title_l = title.lower()
-
-            if any(b in title_l for b in blocked_keywords):
-                continue
-
-            if not any(k in title_l for k in allowed_keywords):
-                continue
-
-            locations = job.get("locations") or job.get("standardizedLocations") or []
-            if isinstance(locations, list):
-                location = ", ".join(locations)
-            else:
-                location = str(locations)
-
-            job_url = (
-                job.get("positionUrl")
-                or job.get("positionUri")
-                or f"https://careers.qualcomm.com/careers/job/{job_id}"
-            )
-
-            if isinstance(job_url, str) and job_url.startswith("/"):
-                job_url = f"https://careers.qualcomm.com{job_url}"
-
-            key = (title_l, job_id)
-
-            if key in seen:
-                continue
-
-            seen.add(key)
-
-            jobs.append({
-                "company": company_name,
-                "title": title,
-                "location": location,
-                "url": job_url,
-                "description": "",
-                "source": "qualcomm"
-            })
-
-            if len(jobs) >= MAX_JOBS_PER_COMPANY:
-                return jobs
-
-        start += page_size
-
-    return jobs
-
-def fetch_microsoft_jobs(base_url: str, company_name: str):
-    jobs = []
-    seen = set()
-
-    start = 0
-    page_size = 20
-
-    hw_keywords = [
-        "design verification",
-        "verification engineer",
-        "rtl",
-        "asic",
-        "soc",
-        "cpu",
-        "gpu",
-        "silicon",
-        "pre-silicon",
-        "post-silicon",
-        "firmware",
-        "embedded",
-        "fpga",
-        "dft",
-        "emulation"
-    ] + EMBEDDED_TITLE_KEYWORDS
-
-    blocked_keywords = [
-        "ai & society",
-        "society",
-        "social science",
-        "sociotechnical",
-        "socio-technical",
-        "alignment center",
-        "computational social science",
-        "research intern",
-        "principal researcher",
-        "senior researcher",
-        "workflow analysis",
-        "business",
-        "sales",
-        "marketing",
-        "finance",
-        "legal",
-        "hr",
-        "recruiter",
-        "program manager",
-        "product manager",
-        "customer success",
-        "account manager",
-        "consultant"
-    ]
-
-    while True:
-        url = (
-            "https://apply.careers.microsoft.com/api/pcsx/search"
-            f"?domain=microsoft.com"
-            f"&query="
-            f"&location="
-            f"&start={start}"
-            f"&sort_by=timestamp"
-        )
-
-        try:
-            response = SESSION.get(url, timeout=20)
-            response.raise_for_status()
-            data = response.json()
-        except Exception as e:
-            print(f"{company_name} Microsoft API error: {e}")
-            break
-
-        positions = data.get("data", {}).get("positions", [])
-
-        if not positions:
-            break
-
-        for job in positions:
-            title = (job.get("name") or "").strip()
-            job_id = str(job.get("id") or "").strip()
-
-            if not title:
-                continue
-
-            title_l = title.lower()
-
-            if not any(k in title_l for k in hw_keywords):
-                continue
-
-            if any(k in title_l for k in blocked_keywords):
-                continue
-
-            locations = job.get("locations") or job.get("standardizedLocations") or []
-            if isinstance(locations, list):
-                location = ", ".join(locations)
-            else:
-                location = str(locations)
-
-            job_url = (
-                job.get("positionUrl")
-                or f"https://apply.careers.microsoft.com/careers/job/{job_id}"
-            )
-
-            if isinstance(job_url, str) and job_url.startswith("/"):
-                job_url = f"https://apply.careers.microsoft.com{job_url}"
-
-            key = (title_l, job_id)
-
-            if key in seen:
-                continue
-
-            seen.add(key)
-
-            jobs.append({
-                "company": company_name,
-                "title": title,
-                "location": location,
-                "url": job_url,
-                "description": "",
-                "source": "microsoft"
-            })
-
-            if len(jobs) >= MAX_JOBS_PER_COMPANY:
-                return jobs
-
-        start += page_size
-
-    return jobs
-
-def fetch_globalfoundries_jobs(base_url: str, company_name: str):
-    jobs = []
-    seen = set()
-
-    start = 0
-    page_size = 20
-
-    allowed_keywords = [
-        "design verification",
-        "verification engineer",
-        "formal verification",
-        "asic",
-        "soc",
-        "rtl",
-        "cpu",
-        "gpu",
-        "firmware",
-        "embedded",
-        "fpga",
-        "silicon",
-        "pre-silicon",
-        "post-silicon",
-        "dft",
-        "emulation",
-        "validation",
-        "physical design",
-        "microarchitecture",
-        "micro-architecture",
-        "risc-v",
-        "pcie",
-        "cxl",
-        "memory subsystem",
-        "hbm",
-        "lpddr",
-        "tapeout",
-        "layout",
-        "pdk",
-        "test development",
-        "design enablement"
-    ] + EMBEDDED_TITLE_KEYWORDS
-
-    blocked_keywords = [
-        "attorney",
-        "legal",
-        "recruiter",
-        "talent acquisition",
-        "product manager",
-        "product management",
-        "program manager",
-        "business",
-        "finance",
-        "marketing",
-        "sales",
-        "government affairs",
-        "operations manager",
-        "contract management",
-        "administration",
-        "hr",
-        "customer success"
-    ]
-
-    while True:
-
-        url = (
-            "https://careers.gf.com/api/pcsx/search"
-            f"?domain=globalfoundries.com"
-            f"&query="
-            f"&location="
-            f"&start={start}"
-        )
-
-        try:
-            response = SESSION.get(url, timeout=20)
-            response.raise_for_status()
-            data = response.json()
-
-        except Exception as e:
-            print(f"{company_name} API error: {e}")
-            break
-
-        positions = data.get("data", {}).get("positions", [])
-
-        if not positions:
-            break
-
-        for job in positions:
-
-            title = (job.get("name") or "").strip()
-            job_id = str(job.get("id") or "").strip()
-
-            if not title:
-                continue
-
-            title_l = title.lower()
-
-            if any(b in title_l for b in blocked_keywords):
-                continue
-
-            if not any(k in title_l for k in allowed_keywords):
-                continue
-
-            locations = (
-                job.get("locations")
-                or job.get("standardizedLocations")
-                or []
-            )
-
-            if isinstance(locations, list):
-                location = ", ".join(locations)
-            else:
-                location = str(locations)
-
-            job_url = (
-                job.get("positionUrl")
-                or job.get("positionUri")
-                or f"https://careers.gf.com/careers/job/{job_id}"
-            )
-
-            if isinstance(job_url, str) and job_url.startswith("/"):
-                job_url = f"https://careers.gf.com{job_url}"
-
-            key = (title_l, job_id)
-
-            if key in seen:
-                continue
-
-            seen.add(key)
-
-            jobs.append({
-                "company": company_name,
-                "title": title,
-                "location": location,
-                "url": job_url,
-                "description": "",
-                "source": "globalfoundries"
-            })
-
-            if len(jobs) >= MAX_JOBS_PER_COMPANY:
-                return jobs
-
-        start += page_size
-
-    return jobs
-
-
 def fetch_synopsys_jobs(base_url: str, company_name: str):
     jobs = []
     seen = set()
@@ -1518,34 +1101,7 @@ def fetch_synopsys_jobs(base_url: str, company_name: str):
         "customer success"
     ]
 
-    hw_keywords = [
-        "design verification",
-        "verification engineer",
-        "formal verification",
-        "asic",
-        "soc",
-        "rtl",
-        "cpu",
-        "gpu",
-        "firmware",
-        "embedded",
-        "fpga",
-        "silicon",
-        "pre-silicon",
-        "post-silicon",
-        "dft",
-        "emulation",
-        "validation",
-        "physical design",
-        "microarchitecture",
-        "micro-architecture",
-        "risc-v",
-        "pcie",
-        "cxl",
-        "memory subsystem",
-        "hbm",
-        "lpddr"
-    ] + EMBEDDED_TITLE_KEYWORDS
+    hw_keywords = EMBEDDED_TITLE_KEYWORDS
 
     page = 1
 
@@ -1709,14 +1265,7 @@ def fetch_generic_html_jobs(url, company_name="Unknown"):
 
             text = a.get_text(" ", strip=True)
 
-            if any(x in text.lower() for x in [
-                "engineer",
-                "verification",
-                "rtl",
-                "firmware",
-                "embedded",
-                "design"
-            ]):
+            if any(x in text.lower() for x in ["firmware", "embedded"]):
 
                 link = urljoin(url, a["href"])
 
@@ -1777,44 +1326,47 @@ def fetch_ashby_jobs(board_name, company_name="Unknown"):
     return jobs
 
 
-def fetch_amazon_jobs(url, company_name="Amazon"):
+def fetch_amazon_jobs(url, company_name="Amazon", search_terms=None):
+    """amazon.jobs search JSON, one search per keyword (firmware, embedded)."""
     jobs = []
+    seen = set()
+    limit = 100
 
     try:
-        offset = 0
-        limit = 100
+        for term in _terms(search_terms):
+            offset = 0
 
-        while offset < 300:
-            paged_url = url.replace("offset=0", f"offset={offset}")
+            while offset < 300:
+                paged_url = url.replace("offset=0", f"offset={offset}") + f"&base_query={term}"
 
-            r = requests.get(paged_url, headers=HEADERS, timeout=20)
-            r.raise_for_status()
+                r = requests.get(paged_url, headers=HEADERS, timeout=20)
+                r.raise_for_status()
+                page = r.json().get("jobs", [])
 
-            data = r.json()
+                for job in page:
+                    job_path = job.get("job_path", "")
+                    job_url = "https://www.amazon.jobs" + job_path if job_path.startswith("/") else job_path
 
-            for job in data.get("jobs", []):
-                title = job.get("title", "")
-                location = job.get("normalized_location", "")
-                job_path = job.get("job_path", "")
+                    if job_url in seen:
+                        continue
+                    seen.add(job_url)
 
-                if job_path.startswith("/"):
-                    job_url = "https://www.amazon.jobs" + job_path
-                else:
-                    job_url = job_path
+                    jobs.append({
+                        "company": company_name,
+                        "source": "amazon",
+                        "title": job.get("title", ""),
+                        "location": job.get("normalized_location", ""),
+                        "url": job_url,
+                        "description": "\n".join(
+                            _strip_html(job.get(k) or "")
+                            for k in ("description", "basic_qualifications", "preferred_qualifications")
+                        ),
+                    })
 
-                jobs.append({
-                    "company": company_name,
-                    "source": "amazon",
-                    "title": title,
-                    "location": location,
-                    "url": job_url,
-                    "description": job.get("basic_qualifications", "") or "",
-                })
+                if len(page) < limit:
+                    break
 
-            if len(data.get("jobs", [])) < limit:
-                break
-
-            offset += limit
+                offset += limit
 
     except Exception as e:
         print(f"Amazon failed: {e}")
@@ -1860,7 +1412,7 @@ def fetch_remoteok_jobs(search_terms=None):
             "title": job.get("position", "").strip(),
             "location": (job.get("location") or "").strip(),
             "url": job.get("url") or job.get("apply_url") or "",
-            "description": " ".join(job.get("tags") or []) + " " + _strip_html(job.get("description", ""))[:2000],
+            "description": " ".join(job.get("tags") or []) + " " + _strip_html(job.get("description", "")),
             "source": "remoteok",
             "via": "Remote OK (https://remoteok.com)"
         })
@@ -1897,7 +1449,7 @@ def fetch_remotive_jobs(search_terms=None):
                 "title": (job.get("title") or "").strip(),
                 "location": (job.get("candidate_required_location") or "").strip(),
                 "url": url,
-                "description": _strip_html(job.get("description", ""))[:2000],
+                "description": _strip_html(job.get("description", "")),
                 "source": "remotive",
             "via": "Remotive (https://remotive.com)"
             })
@@ -1934,7 +1486,7 @@ def fetch_jobicy_jobs(search_terms=None):
                 "title": (job.get("jobTitle") or "").strip(),
                 "location": geo,
                 "url": url,
-                "description": _strip_html(job.get("jobExcerpt", "")),
+                "description": _strip_html(job.get("jobDescription") or job.get("jobExcerpt", "")),
                 "source": "jobicy",
             "via": "Jobicy (https://jobicy.com)"
             })
@@ -1975,7 +1527,7 @@ def fetch_himalayas_jobs(search_terms=None):
                 "title": (job.get("title") or "").strip(),
                 "location": location,
                 "url": url,
-                "description": _strip_html(job.get("excerpt", "")),
+                "description": _strip_html(job.get("description") or job.get("excerpt", "")),
                 "source": "himalayas",
             "via": "Himalayas (https://himalayas.app)"
             })
@@ -2028,9 +1580,120 @@ def fetch_hn_whoishiring_jobs():
             "title": header[:200],
             "location": header[:300],
             "url": f"https://news.ycombinator.com/item?id={comment.get('id')}",
-            "description": _strip_html(text_html)[:2000],
+            "description": _strip_html(text_html),
             "source": "hn_whoishiring",
             "via": "Hacker News Who is hiring"
         })
 
     return jobs
+
+
+# =====================================================================
+# EIGHTFOLD CAREER SITES (Qualcomm, Microsoft, GlobalFoundries)
+# Searched by keyword so we only page through relevant postings.
+# =====================================================================
+def _fetch_eightfold_jobs(host, domain, company_name, source, search_terms=None):
+    jobs = []
+    seen = set()
+    page_size = 10
+
+    for term in _terms(search_terms):
+        start = 0
+        while start < MAX_JOBS_PER_SEARCH_TERM:
+            url = f"https://{host}/api/pcsx/search"
+            try:
+                response = SESSION.get(
+                    url,
+                    params={"domain": domain, "query": term, "location": "", "start": start, "sort_by": "timestamp"},
+                    timeout=20,
+                )
+                response.raise_for_status()
+                positions = response.json().get("data", {}).get("positions", [])
+            except Exception as e:
+                print(f"{company_name} search '{term}' failed: {e}")
+                break
+
+            if not positions:
+                break
+
+            for job in positions:
+                job_id = str(job.get("id") or "").strip()
+                title = (job.get("name") or "").strip()
+                if not title or job_id in seen:
+                    continue
+                seen.add(job_id)
+
+                locations = job.get("locations") or job.get("standardizedLocations") or []
+                location = ", ".join(locations) if isinstance(locations, list) else str(locations)
+
+                job_url = job.get("positionUrl") or f"/careers/job/{job_id}"
+                if job_url.startswith("/"):
+                    job_url = f"https://{host}{job_url}"
+
+                jobs.append({
+                    "company": company_name,
+                    "title": title,
+                    "location": location,
+                    "url": job_url,
+                    "description": "",
+                    "source": source,
+                    "detail_type": "eightfold",
+                    "detail_url": f"https://{host}/api/pcsx/position_details?position_id={job_id}&domain={domain}&hl=en",
+                })
+
+            start += len(positions)
+            if len(positions) < page_size:
+                break
+
+    return jobs
+
+
+def fetch_qualcomm_jobs(base_url: str, company_name: str):
+    return _fetch_eightfold_jobs("careers.qualcomm.com", "qualcomm.com", company_name, "qualcomm")
+
+
+def fetch_microsoft_jobs(base_url: str, company_name: str):
+    return _fetch_eightfold_jobs("apply.careers.microsoft.com", "microsoft.com", company_name, "microsoft")
+
+
+def fetch_globalfoundries_jobs(base_url: str, company_name: str):
+    return _fetch_eightfold_jobs("careers.gf.com", "globalfoundries.com", company_name, "globalfoundries")
+
+
+# =====================================================================
+# JOB DESCRIPTIONS
+# Only called for jobs whose title already matched, so this is a handful
+# of extra requests per run.
+# =====================================================================
+def fetch_description(job: dict) -> str:
+    detail_type = job.get("detail_type")
+    detail_url = job.get("detail_url")
+
+    if detail_type == "workday" and detail_url:
+        r = SESSION.get(detail_url, headers={"Accept": "application/json"}, timeout=20)
+        r.raise_for_status()
+        info = r.json().get("jobPostingInfo") or {}
+        return _strip_html(info.get("jobDescription", ""))
+
+    if detail_type == "smartrecruiters" and detail_url:
+        r = SESSION.get(detail_url, timeout=20)
+        r.raise_for_status()
+        sections = ((r.json().get("jobAd") or {}).get("sections") or {})
+        return "\n".join(_strip_html((v or {}).get("text", "")) for v in sections.values())
+
+    if detail_type == "eightfold" and detail_url:
+        r = SESSION.get(detail_url, timeout=20)
+        r.raise_for_status()
+        return _strip_html((r.json().get("data") or {}).get("jobDescription", ""))
+
+    # Anything else (Apple, Synopsys, Arm, iCIMS, plain HTML pages):
+    # read the job page itself.
+    url = job.get("url") or ""
+    if not url.startswith("http"):
+        return ""
+    r = requests.get(url, headers=HEADERS, timeout=20)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "lxml")
+    for tag in soup(["script", "style", "nav", "header", "footer", "noscript"]):
+        tag.decompose()
+    return soup.get_text(" ", strip=True)

@@ -4,10 +4,14 @@ import os
 import re
 import time
 
-from db import init_db, job_exists, save_job, get_last_source_run, set_last_source_run
+from db import (
+    init_db, job_exists, save_job, get_last_source_run, set_last_source_run,
+    get_evaluation, set_evaluation, delete_evaluation,
+)
 from slack_notifier import post_job_to_slack, post_status_to_slack
-from filters import is_relevant_role, get_seniority_bucket, is_us_location, TITLE_PATTERNS
+from filters import is_us_location, title_matches, title_hard_reject, excluded_company, score_job
 from sources import (
+    fetch_description,
     fetch_remoteok_jobs,
     fetch_remotive_jobs,
     fetch_jobicy_jobs,
@@ -185,14 +189,6 @@ def fetch_jobs_for_company(company_record):
     raise ValueError(f"Unsupported source_type: {source_type}")
 
 
-_TITLE_REGEXES = [re.compile(p) for p in TITLE_PATTERNS]
-
-
-def is_relevant_title_fast(title):
-    t = (title or "").lower()
-    return any(rx.search(t) for rx in _TITLE_REGEXES)
-
-
 # Sources where a blank location usually means "remote / not specified"
 # rather than "outside the US", so we let those through.
 LENIENT_LOCATION_SOURCES = {
@@ -201,16 +197,36 @@ LENIENT_LOCATION_SOURCES = {
 }
 
 # Slack incoming webhooks allow ~1 message/second. Cap posts per run so a
-# big backlog (e.g. the first run after adding new keywords/sources) does not
-# get rate-limited. Jobs over the cap are NOT saved to the DB, so they are
-# simply posted on the next hourly run.
+# big backlog does not get rate-limited. Jobs over the cap are kept as
+# "held" and posted on the next run.
 MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "150"))
 SECONDS_BETWEEN_POSTS = 1.1
 
-TECHNICAL_ASSOCIATE_TERMS = [
-    "verification", "rtl", "asic", "embedded", "hardware", "soc", "cpu",
-    "formal", "firmware", "rtos", "fpga", "software",
-]
+# Tiers: companies marked "tier": "mnc" in companies.json are only posted
+# when no startup / mid-size job qualified in this run.
+DECISION_ORDER = {"high": 0, "check": 1}
+
+
+def company_tier(company_record):
+    return "mnc" if company_record.get("tier") == "mnc" else "startup_mid"
+
+
+def passes_location(job):
+    us_ok = is_us_location(job.get("location", ""))
+    if job.get("source", "") in LENIENT_LOCATION_SOURCES:
+        return us_ok or job.get("location", "") == ""
+    return us_ok
+
+
+def evaluate(job):
+    """Fetch the description if needed and score the job."""
+    if not (job.get("description") or "").strip():
+        try:
+            job["description"] = fetch_description(job)
+        except Exception as e:
+            print(f"   description fetch failed for {job['title']}: {e}")
+            job["description"] = ""
+    return score_job(job)
 
 
 def main():
@@ -221,11 +237,13 @@ def main():
     state = load_state()
 
     seen_runtime = set()
+    candidates = []   # (tier, job, score, key)
 
     total_fetched = 0
-    total_matched = 0
+    total_title_matched = 0
+    total_qualified = 0
     total_posted = 0
-    deferred = 0
+    held = 0
     any_new_jobs = False
 
     for company_record in companies:
@@ -235,8 +253,10 @@ def main():
             continue
 
         if not should_run_now(company_record):
-            print(f"{company_name}: skipped this hour (run_every_hours)")
+            print(f"{company_name}: skipped (run_every_hours)")
             continue
+
+        tier = company_tier(company_record)
 
         try:
             jobs = fetch_jobs_for_company(company_record)
@@ -244,36 +264,24 @@ def main():
             print(f"{company_name}: {len(jobs)} jobs fetched")
             log(f"{company_name}: fetched={len(jobs)}")
             total_fetched += len(jobs)
+        except Exception as e:
+            print(f"{company_name} failed: {e}")
+            log(f"ERROR | {company_name} | {e}")
+            continue
 
-            for job in jobs:
-                title_lower = job["title"].lower()
+        for job in jobs:
+            try:
+                title = job.get("title") or ""
 
-                # Fast title filter
-                if not is_relevant_title_fast(job["title"]):
+                # Cheap checks first, before any extra requests.
+                if not title_matches(title):
+                    continue
+                if excluded_company(job.get("company")) or title_hard_reject(title):
+                    continue
+                if not passes_location(job):
                     continue
 
-                # Block weak associate noise unless clearly technical
-                if "associate" in title_lower and not any(
-                    x in title_lower for x in TECHNICAL_ASSOCIATE_TERMS
-                ):
-                    continue
-
-                role_ok = is_relevant_role(job["title"], job.get("description", ""))
-                seniority = get_seniority_bucket(job["title"], job.get("description", ""))
-                us_ok = is_us_location(job["location"])
-
-                source_type = job.get("source", "")
-
-                if source_type in LENIENT_LOCATION_SOURCES:
-                    passes_location = us_ok or job["location"] == ""
-                else:
-                    passes_location = us_ok
-
-                if not (role_ok and passes_location):
-                    continue
-
-                total_matched += 1
-
+                total_title_matched += 1
                 key = make_key(job)
 
                 if job_exists(key):
@@ -281,56 +289,81 @@ def main():
 
                 runtime_key = (
                     job["company"].strip().lower(),
-                    job["title"].strip().lower(),
-                    job["location"].strip().lower()
+                    title.strip().lower(),
+                    job["location"].strip().lower(),
                 )
-
                 if runtime_key in seen_runtime:
                     continue
-
                 seen_runtime.add(runtime_key)
 
-                if total_posted >= MAX_POSTS_PER_RUN:
-                    deferred += 1
+                previous = get_evaluation(key)
+                if previous and previous["decision"] == "skip":
                     continue
 
-                if total_posted > 0:
-                    time.sleep(SECONDS_BETWEEN_POSTS)
-
-                if seniority in ["intern", "entry_level"]:
-                    print("MATCHED FRESHER:", job["title"], "|", seniority, "|", job["location"])
-                    post_job_to_slack(job, channel_type="fresher")
-                    log(f"POSTED FRESHER | {job['company']} | {job['title']} | {job['location']}")
+                if previous and previous["decision"] in ("high", "check"):
+                    score = previous            # held from an earlier run
                 else:
-                    print("MATCHED ALL:", job["title"], "|", seniority, "|", job["location"])
-                    post_job_to_slack(job, channel_type="all")
-                    log(f"POSTED ALL | {job['company']} | {job['title']} | {job['location']}")
+                    score = evaluate(job)
+                    if score["decision"] == "skip":
+                        set_evaluation(key, score)
+                        print(f"   skip: {title} | {score['reason']}")
+                        continue
 
-                save_job(
-                    job["company"],
-                    job["title"],
-                    job["location"],
-                    job["url"],
-                    key,
-                    job["source"]
-                )
+                total_qualified += 1
+                candidates.append((tier, job, score, key))
+                print(f"   {score['decision'].upper()} ({tier}): {job['company']} | {title}")
 
-                total_posted += 1
-                any_new_jobs = True
-                print("Posted:", job["title"])
+            except Exception as e:
+                print(f"   error scoring {job.get('title')}: {e}")
+                log(f"ERROR | {company_name} | {job.get('title')} | {e}")
 
+    # ---- Priority: startups / mid-size first; MNCs only if none qualified ----
+    priority = [c for c in candidates if c[0] != "mnc"]
+    mnc = [c for c in candidates if c[0] == "mnc"]
+
+    if priority:
+        to_post, to_hold = priority, mnc
+        print(f"\n{len(priority)} startup/mid-size jobs qualified; holding {len(mnc)} MNC jobs.")
+    else:
+        to_post, to_hold = mnc, []
+        print(f"\nNo startup/mid-size jobs qualified; posting {len(mnc)} MNC jobs.")
+
+    to_post.sort(key=lambda c: DECISION_ORDER.get(c[2]["decision"], 9))
+
+    for i, (tier, job, score, key) in enumerate(to_post):
+        if total_posted >= MAX_POSTS_PER_RUN:
+            to_hold.extend(to_post[i:])
+            break
+
+        if total_posted > 0:
+            time.sleep(SECONDS_BETWEEN_POSTS)
+
+        try:
+            post_job_to_slack(job, channel_type="all", score=score, tier=tier)
         except Exception as e:
-            print(f"{company_name} failed: {e}")
-            log(f"ERROR | {company_name} | {e}")
+            print(f"Slack post failed for {job['title']}: {e}")
+            log(f"ERROR | slack | {job['company']} | {job['title']} | {e}")
+            to_hold.append((tier, job, score, key))
+            continue
+
+        save_job(job["company"], job["title"], job["location"], job["url"], key, job["source"])
+        delete_evaluation(key)
+        total_posted += 1
+        any_new_jobs = True
+        log(f"POSTED {score['decision'].upper()} | {tier} | {job['company']} | {job['title']} | {job['location']}")
+
+    # Held jobs keep their score so the next run does not re-fetch them.
+    for tier, job, score, key in to_hold:
+        set_evaluation(key, score)
+        held += 1
 
     print("\nRun summary")
     print("-----------")
     print("Total fetched:", total_fetched)
-    print("Total matched:", total_matched)
-    print("Total posted:", total_posted)
-    if deferred:
-        print(f"Deferred to next run (MAX_POSTS_PER_RUN={MAX_POSTS_PER_RUN}):", deferred)
-        log(f"DEFERRED | {deferred} jobs over per-run cap, will post next run")
+    print("Title matched (new + old):", total_title_matched)
+    print("Qualified:", total_qualified)
+    print("Posted:", total_posted)
+    print("Held for a later run:", held)
 
     if total_posted == 0:
         msg = "No new jobs in this run."
@@ -340,28 +373,9 @@ def main():
     if any_new_jobs:
         state["last_new_job_time"] = datetime.datetime.now().isoformat()
         save_state(state)
-    else:
-        hrs = hours_since(state.get("last_new_job_time"))
 
-        if hrs is not None and hrs >= 6:
-            status_job = {
-                "company": "SYSTEM",
-                "title": "No new relevant jobs found in the last 6 hours",
-                "location": "",
-                "url": ""
-            }
-
-            post_job_to_slack(status_job, channel_type="all")
-            # Only post twice when a separate fresher channel exists.
-            if os.getenv("SLACK_WEBHOOK_FRESHER"):
-                post_job_to_slack(status_job, channel_type="fresher")
-            log("STATUS | No new relevant jobs found in the last 6 hours")
-
-            # reset timer so it does not notify every hour after threshold
-            state["last_new_job_time"] = datetime.datetime.now().isoformat()
-            save_state(state)
-
-    log(f"Run finished | fetched={total_fetched} matched={total_matched} posted={total_posted}")
+    log(f"Run finished | fetched={total_fetched} title_matched={total_title_matched} "
+        f"qualified={total_qualified} posted={total_posted} held={held}")
 
 
 if __name__ == "__main__":

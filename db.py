@@ -81,3 +81,54 @@ def set_last_source_run(source_name, iso_utc):
     """, (source_name, iso_utc))
     conn.commit()
     conn.close()
+
+
+# ---------------- scored-but-not-posted jobs ----------------
+# "skip"  -> scored and rejected; never re-fetched or re-scored.
+# "high"/"check" -> qualified but held (MNC waiting behind startups, or over
+#                   the per-run cap); posted on a later run without re-fetching.
+
+def _ensure_evaluations(cur):
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS evaluations (
+            dedup_key TEXT PRIMARY KEY,
+            decision TEXT,
+            data TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+
+def get_evaluation(dedup_key):
+    import json
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    _ensure_evaluations(cur)
+    cur.execute("SELECT data FROM evaluations WHERE dedup_key = ?", (dedup_key,))
+    row = cur.fetchone()
+    conn.close()
+    return json.loads(row[0]) if row else None
+
+
+def set_evaluation(dedup_key, score):
+    import json
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    _ensure_evaluations(cur)
+    cur.execute("""
+        INSERT INTO evaluations (dedup_key, decision, data) VALUES (?, ?, ?)
+        ON CONFLICT(dedup_key) DO UPDATE SET
+            decision = excluded.decision, data = excluded.data,
+            updated_at = CURRENT_TIMESTAMP
+    """, (dedup_key, score["decision"], json.dumps(score)))
+    conn.commit()
+    conn.close()
+
+
+def delete_evaluation(dedup_key):
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+    _ensure_evaluations(cur)
+    cur.execute("DELETE FROM evaluations WHERE dedup_key = ?", (dedup_key,))
+    conn.commit()
+    conn.close()

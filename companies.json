@@ -32,137 +32,131 @@
   {
     "company": "Western Digital",
     "source_type": "smartrecruiters",
-    "token": "WesternDigital"
+    "token": "WesternDigital",
+    "tier": "mnc"
   },
   {
     "company": "Bosch",
     "source_type": "smartrecruiters",
-    "token": "BoschGroup"
+    "token": "BoschGroup",
+    "tier": "mnc"
   },
   {
     "company": "Sandisk",
     "source_type": "smartrecruiters",
-    "token": "Sandisk"
+    "token": "Sandisk",
+    "tier": "mnc"
   },
   {
     "company": "NVIDIA",
     "source_type": "workday",
     "token": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Intel",
     "source_type": "workday",
     "token": "https://intel.wd1.myworkdayjobs.com/External",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Marvell",
     "source_type": "workday",
     "token": "https://marvell.wd1.myworkdayjobs.com/MarvellCareers",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Apple",
     "source_type": "applejobs",
-    "token": "https://jobs.apple.com/en-us/search?location=united-states-USA"
+    "token": "https://jobs.apple.com/en-us/search?location=united-states-USA",
+    "tier": "mnc"
   },
   {
     "company": "Analog Devices",
     "source_type": "workday",
     "token": "https://analogdevices.wd1.myworkdayjobs.com/External",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "NXP Semiconductors",
     "source_type": "workday",
     "token": "https://nxp.wd3.myworkdayjobs.com/careers",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Broadcom",
     "source_type": "workday",
     "token": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Microchip",
     "source_type": "workday",
     "token": "https://wd5.myworkdaysite.com/recruiting/microchiphr/External",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "SiFive",
     "source_type": "workday",
     "token": "https://sifive.wd1.myworkdayjobs.com/sifivecareers",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
+      "embedded"
     ]
   },
   {
     "company": "Renesas Electronics",
     "source_type": "smartrecruiters",
-    "token": "RenesasElectronics"
+    "token": "RenesasElectronics",
+    "tier": "mnc"
   },
   {
     "company": "KLA",
     "source_type": "workday",
     "token": "https://kla.wd1.myworkdayjobs.com/Search",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Applied Materials",
     "source_type": "workday",
     "token": "https://amat.wd1.myworkdayjobs.com/External",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "SambaNova Systems",
@@ -172,7 +166,8 @@
   {
     "company": "Samsung Semiconductor",
     "source_type": "greenhouse",
-    "token": "samsungsemiconductor"
+    "token": "samsungsemiconductor",
+    "tier": "mnc"
   },
   {
     "company": "Baya Systems",
@@ -204,11 +199,10 @@
     "source_type": "workday",
     "token": "https://micron.wd1.myworkdayjobs.com/en-US/External",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Aurora Innovation",
@@ -233,7 +227,9 @@
   {
     "company": "SpaceX",
     "source_type": "greenhouse",
-    "token": "spacex"
+    "token": "spacex",
+    "enabled": false,
+    "disabled_reason": "defense/space excluded by job-search rules"
   },
   {
     "company": "Axiado",
@@ -248,7 +244,9 @@
   {
     "company": "Anduril Industries",
     "source_type": "greenhouse",
-    "token": "andurilindustries"
+    "token": "andurilindustries",
+    "enabled": false,
+    "disabled_reason": "defense/space excluded by job-search rules"
   },
   {
     "company": "Lattice Semiconductor",
@@ -265,62 +263,70 @@
     "source_type": "workday",
     "token": "https://cadence.wd1.myworkdayjobs.com/External_Careers",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Microsoft",
     "source_type": "microsoft",
-    "token": "https://apply.careers.microsoft.com"
+    "token": "https://apply.careers.microsoft.com",
+    "tier": "mnc"
   },
   {
     "company": "AMD",
     "source_type": "amd",
-    "token": "https://careers.amd.com"
+    "token": "https://careers.amd.com",
+    "tier": "mnc"
   },
   {
     "company": "Qualcomm",
     "source_type": "qualcomm",
-    "token": "https://careers.qualcomm.com"
+    "token": "https://careers.qualcomm.com",
+    "tier": "mnc"
   },
   {
     "company": "GlobalFoundries",
     "source_type": "globalfoundries",
-    "token": "https://careers.gf.com/careers"
+    "token": "https://careers.gf.com/careers",
+    "tier": "mnc"
   },
   {
     "company": "Synopsys",
     "source_type": "synopsys",
-    "token": "https://careers.synopsys.com/search-jobs"
+    "token": "https://careers.synopsys.com/search-jobs",
+    "tier": "mnc"
   },
   {
     "company": "Arm",
     "source_type": "radancy",
-    "token": "https://careers.arm.com/search-jobs"
+    "token": "https://careers.arm.com/search-jobs",
+    "tier": "mnc"
   },
   {
     "company": "Cisco",
     "source_type": "workday",
     "token": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers",
     "search_terms": [
-      "",
-      "embedded",
       "firmware",
-      "rtos"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Cirrus Logic",
     "source_type": "greenhouse",
-    "token": "cirruslogic"
+    "token": "cirruslogic",
+    "tier": "mnc",
+    "enabled": false,
+    "disabled_reason": "public Greenhouse board removed (Dec 2026)"
   },
   {
     "company": "Amazon",
     "source_type": "amazon",
-    "token": "https://www.amazon.jobs/en/search.json?offset=0&result_limit=100&sort=relevant&country%5B%5D=USA"
+    "token": "https://www.amazon.jobs/en/search.json?offset=0&result_limit=100&sort=relevant&country%5B%5D=USA",
+    "tier": "mnc"
   },
   {
     "company": "Rambus",
@@ -329,8 +335,8 @@
   },
   {
     "company": "Etched",
-    "source_type": "greenhouse",
-    "token": "etchedai"
+    "source_type": "ashby",
+    "token": "etched"
   },
   {
     "company": "Relativity Space",
@@ -345,7 +351,8 @@
   {
     "company": "Waymo",
     "source_type": "greenhouse",
-    "token": "waymo"
+    "token": "waymo",
+    "tier": "mnc"
   },
   {
     "company": "Motional",
@@ -395,12 +402,14 @@
   {
     "company": "Axon",
     "source_type": "greenhouse",
-    "token": "axon"
+    "token": "axon",
+    "tier": "mnc"
   },
   {
     "company": "Wing",
     "source_type": "greenhouse",
-    "token": "wing"
+    "token": "wing",
+    "tier": "mnc"
   },
   {
     "company": "Planet Labs",
@@ -425,7 +434,8 @@
   {
     "company": "Lucid Motors",
     "source_type": "greenhouse",
-    "token": "lucidmotors"
+    "token": "lucidmotors",
+    "tier": "mnc"
   },
   {
     "company": "Kodiak Robotics",
@@ -555,7 +565,8 @@
   {
     "company": "Zoox",
     "source_type": "lever",
-    "token": "zoox"
+    "token": "zoox",
+    "tier": "mnc"
   },
   {
     "company": "Waabi",
@@ -650,7 +661,8 @@
   {
     "company": "OpenAI",
     "source_type": "ashby",
-    "token": "openai"
+    "token": "openai",
+    "tier": "mnc"
   },
   {
     "company": "Boom Supersonic",
@@ -682,65 +694,61 @@
     "source_type": "workday",
     "token": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "RTX (Raytheon / Collins / Pratt)",
     "source_type": "workday",
     "token": "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "enabled": false,
+    "disabled_reason": "defense/space excluded by job-search rules"
   },
   {
     "company": "Northrop Grumman",
     "source_type": "workday",
     "token": "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "enabled": false,
+    "disabled_reason": "defense/space excluded by job-search rules"
   },
   {
     "company": "General Motors",
     "source_type": "workday",
     "token": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Blue Origin",
     "source_type": "workday",
     "token": "https://blueorigin.wd5.myworkdayjobs.com/BlueOrigin",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "enabled": false,
+    "disabled_reason": "defense/space excluded by job-search rules"
   },
   {
     "company": "Boston Dynamics",
     "source_type": "workday",
     "token": "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
+      "embedded"
     ]
   },
   {
@@ -748,54 +756,48 @@
     "source_type": "workday",
     "token": "https://logitech.wd5.myworkdayjobs.com/Logitech",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Dexcom",
     "source_type": "workday",
     "token": "https://dexcom.wd1.myworkdayjobs.com/Dexcom",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Abbott",
     "source_type": "workday",
     "token": "https://abbott.wd5.myworkdayjobs.com/abbottcareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Philips",
     "source_type": "workday",
     "token": "https://philips.wd3.myworkdayjobs.com/jobs-and-careers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Silicon Labs",
     "source_type": "workday",
     "token": "https://silabs.wd1.myworkdayjobs.com/SiliconlabsCareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
+      "embedded"
     ]
   },
   {
@@ -803,120 +805,108 @@
     "source_type": "workday",
     "token": "https://leidos.wd5.myworkdayjobs.com/External",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Motorola Solutions",
     "source_type": "workday",
     "token": "https://motorolasolutions.wd5.myworkdayjobs.com/Careers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Johnson Controls",
     "source_type": "workday",
     "token": "https://jci.wd5.myworkdayjobs.com/JCI",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Rockwell Automation",
     "source_type": "workday",
     "token": "https://rockwellautomation.wd1.myworkdayjobs.com/External_Rockwell_Automation",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Trimble",
     "source_type": "workday",
     "token": "https://trimble.wd1.myworkdayjobs.com/TrimbleCareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Ciena",
     "source_type": "workday",
     "token": "https://ciena.wd5.myworkdayjobs.com/Careers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "HP",
     "source_type": "workday",
     "token": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "HPE",
     "source_type": "workday",
     "token": "https://hpe.wd5.myworkdayjobs.com/Jobsathpe",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Carrier",
     "source_type": "workday",
     "token": "https://carrier.wd5.myworkdayjobs.com/jobs",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Stryker",
     "source_type": "workday",
     "token": "https://stryker.wd1.myworkdayjobs.com/StrykerCareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Insulet",
     "source_type": "workday",
     "token": "https://insulet.wd5.myworkdayjobs.com/insuletcareers",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
+      "embedded"
     ]
   },
   {
@@ -924,65 +914,58 @@
     "source_type": "workday",
     "token": "https://bdx.wd1.myworkdayjobs.com/EXTERNAL_CAREER_SITE_USA",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "GE HealthCare",
     "source_type": "workday",
     "token": "https://gehc.wd5.myworkdayjobs.com/GEHC_ExternalSite",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "GE Aerospace",
     "source_type": "workday",
     "token": "https://geaerospace.wd5.myworkdayjobs.com/GE_ExternalSite",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Aptiv",
     "source_type": "workday",
     "token": "https://aptiv.wd5.myworkdayjobs.com/APTIV_CAREERS",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Magna",
     "source_type": "workday",
     "token": "https://wd3.myworkdaysite.com/recruiting/magna/Magna",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Sonos",
     "source_type": "workday",
     "token": "https://sonos.wd1.myworkdayjobs.com/Sonos",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
+      "embedded"
     ]
   },
   {
@@ -990,33 +973,30 @@
     "source_type": "workday",
     "token": "https://moog.wd5.myworkdayjobs.com/moog_external_career_site",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Curtiss-Wright",
     "source_type": "workday",
     "token": "https://curtisswright.wd1.myworkdayjobs.com/CW_External_Career_Site",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "Woodward",
     "source_type": "workday",
     "token": "https://woodward.wd5.myworkdayjobs.com/Woodward",
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga"
-    ]
+      "embedded"
+    ],
+    "tier": "mnc"
   },
   {
     "company": "RemoteOK (aggregator)",
@@ -1030,8 +1010,8 @@
     "token": "",
     "run_every_hours": 12,
     "search_terms": [
-      "embedded",
-      "firmware"
+      "firmware",
+      "embedded"
     ]
   },
   {
@@ -1040,11 +1020,8 @@
     "token": "",
     "run_every_hours": 2,
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga",
-      "verification"
+      "embedded"
     ]
   },
   {
@@ -1053,11 +1030,8 @@
     "token": "",
     "run_every_hours": 2,
     "search_terms": [
-      "embedded",
       "firmware",
-      "rtos",
-      "fpga",
-      "verification"
+      "embedded"
     ]
   },
   {
