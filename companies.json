@@ -16,13 +16,8 @@
   },
   {
     "company": "Cerebras Systems",
-    "source_type": "greenhouse",
-    "token": "cerebrassystems"
-  },
-  {
-    "company": "Cerebras Early Talent",
-    "source_type": "greenhouse",
-    "token": "earlytalentcerebras"
+    "source_type": "ashby",
+    "token": "cerebras"
   },
   {
     "company": "Astera Labs",
@@ -52,17 +47,35 @@
   {
     "company": "NVIDIA",
     "source_type": "workday",
-    "token": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
+    "token": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Intel",
     "source_type": "workday",
-    "token": "https://intel.wd1.myworkdayjobs.com/External"
+    "token": "https://intel.wd1.myworkdayjobs.com/External",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Marvell",
     "source_type": "workday",
-    "token": "https://marvell.wd1.myworkdayjobs.com/MarvellCareers"
+    "token": "https://marvell.wd1.myworkdayjobs.com/MarvellCareers",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Apple",
@@ -72,27 +85,57 @@
   {
     "company": "Analog Devices",
     "source_type": "workday",
-    "token": "https://analogdevices.wd1.myworkdayjobs.com/External"
+    "token": "https://analogdevices.wd1.myworkdayjobs.com/External",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "NXP Semiconductors",
     "source_type": "workday",
-    "token": "https://nxp.wd3.myworkdayjobs.com/careers"
+    "token": "https://nxp.wd3.myworkdayjobs.com/careers",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Broadcom",
     "source_type": "workday",
-    "token": "https://broadcom.wd1.myworkdayjobs.com/External_Career"
+    "token": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Microchip",
     "source_type": "workday",
-    "token": "https://wd5.myworkdaysite.com/recruiting/microchiphr/External"
+    "token": "https://wd5.myworkdaysite.com/recruiting/microchiphr/External",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "SiFive",
     "source_type": "workday",
-    "token": "https://sifive.wd1.myworkdayjobs.com/sifivecareers"
+    "token": "https://sifive.wd1.myworkdayjobs.com/sifivecareers",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Renesas Electronics",
@@ -100,14 +143,26 @@
     "token": "RenesasElectronics"
   },
   {
-  "company": "KLA",
-  "source_type": "workday",
-  "token": "https://kla.wd1.myworkdayjobs.com/Search"
+    "company": "KLA",
+    "source_type": "workday",
+    "token": "https://kla.wd1.myworkdayjobs.com/Search",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
-  "company": "Applied Materials",
-  "source_type": "workday",
-  "token": "https://amat.wd1.myworkdayjobs.com/External"
+    "company": "Applied Materials",
+    "source_type": "workday",
+    "token": "https://amat.wd1.myworkdayjobs.com/External",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "SambaNova Systems",
@@ -147,7 +202,13 @@
   {
     "company": "Micron",
     "source_type": "workday",
-    "token": "https://micron.wd1.myworkdayjobs.com/en-US/External"
+    "token": "https://micron.wd1.myworkdayjobs.com/en-US/External",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Aurora Innovation",
@@ -188,7 +249,7 @@
     "company": "Anduril Industries",
     "source_type": "greenhouse",
     "token": "andurilindustries"
-  }, 
+  },
   {
     "company": "Lattice Semiconductor",
     "source_type": "icims",
@@ -202,7 +263,13 @@
   {
     "company": "Cadence",
     "source_type": "workday",
-    "token": "https://cadence.wd1.myworkdayjobs.com/External_Careers"
+    "token": "https://cadence.wd1.myworkdayjobs.com/External_Careers",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Microsoft",
@@ -237,12 +304,18 @@
   {
     "company": "Cisco",
     "source_type": "workday",
-    "token": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers"
+    "token": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers",
+    "search_terms": [
+      "",
+      "embedded",
+      "firmware",
+      "rtos"
+    ]
   },
   {
     "company": "Cirrus Logic",
-    "source_type": "generic_html",
-    "token": "https://www.cirrus.com/careers/job-openings/"
+    "source_type": "greenhouse",
+    "token": "cirruslogic"
   },
   {
     "company": "Amazon",
@@ -252,11 +325,745 @@
   {
     "company": "Rambus",
     "source_type": "icims",
-    "token": "https://careers-rambus.icims.com/jobs/search" 
+    "token": "https://careers-rambus.icims.com/jobs/search"
   },
   {
     "company": "Etched",
     "source_type": "greenhouse",
     "token": "etchedai"
+  },
+  {
+    "company": "Relativity Space",
+    "source_type": "greenhouse",
+    "token": "relativity"
+  },
+  {
+    "company": "Rocket Lab",
+    "source_type": "greenhouse",
+    "token": "rocketlab"
+  },
+  {
+    "company": "Waymo",
+    "source_type": "greenhouse",
+    "token": "waymo"
+  },
+  {
+    "company": "Motional",
+    "source_type": "greenhouse",
+    "token": "motional"
+  },
+  {
+    "company": "Figure AI",
+    "source_type": "greenhouse",
+    "token": "figureai"
+  },
+  {
+    "company": "Agility Robotics",
+    "source_type": "greenhouse",
+    "token": "agilityrobotics"
+  },
+  {
+    "company": "Apptronik",
+    "source_type": "greenhouse",
+    "token": "apptronik"
+  },
+  {
+    "company": "Verkada",
+    "source_type": "greenhouse",
+    "token": "verkada"
+  },
+  {
+    "company": "Samsara",
+    "source_type": "greenhouse",
+    "token": "samsara"
+  },
+  {
+    "company": "Oura",
+    "source_type": "greenhouse",
+    "token": "oura"
+  },
+  {
+    "company": "Formlabs",
+    "source_type": "greenhouse",
+    "token": "formlabs"
+  },
+  {
+    "company": "Neuralink",
+    "source_type": "greenhouse",
+    "token": "neuralink"
+  },
+  {
+    "company": "Axon",
+    "source_type": "greenhouse",
+    "token": "axon"
+  },
+  {
+    "company": "Wing",
+    "source_type": "greenhouse",
+    "token": "wing"
+  },
+  {
+    "company": "Planet Labs",
+    "source_type": "greenhouse",
+    "token": "planetlabs"
+  },
+  {
+    "company": "Varda Space",
+    "source_type": "greenhouse",
+    "token": "vardaspace"
+  },
+  {
+    "company": "Epirus",
+    "source_type": "greenhouse",
+    "token": "epirus"
+  },
+  {
+    "company": "Divergent",
+    "source_type": "greenhouse",
+    "token": "divergent"
+  },
+  {
+    "company": "Lucid Motors",
+    "source_type": "greenhouse",
+    "token": "lucidmotors"
+  },
+  {
+    "company": "Kodiak Robotics",
+    "source_type": "greenhouse",
+    "token": "kodiak"
+  },
+  {
+    "company": "Stack AV",
+    "source_type": "greenhouse",
+    "token": "stackav"
+  },
+  {
+    "company": "Torc Robotics",
+    "source_type": "greenhouse",
+    "token": "torcrobotics"
+  },
+  {
+    "company": "Peloton",
+    "source_type": "greenhouse",
+    "token": "peloton"
+  },
+  {
+    "company": "Butterfly Network",
+    "source_type": "greenhouse",
+    "token": "butterflynetwork"
+  },
+  {
+    "company": "Outset Medical",
+    "source_type": "greenhouse",
+    "token": "outsetmedical"
+  },
+  {
+    "company": "NeuroPace",
+    "source_type": "greenhouse",
+    "token": "neuropace"
+  },
+  {
+    "company": "AST SpaceMobile",
+    "source_type": "greenhouse",
+    "token": "astspacemobile"
+  },
+  {
+    "company": "Spire",
+    "source_type": "greenhouse",
+    "token": "spire"
+  },
+  {
+    "company": "Capella Space",
+    "source_type": "greenhouse",
+    "token": "capellaspace"
+  },
+  {
+    "company": "BlackSky",
+    "source_type": "greenhouse",
+    "token": "blacksky"
+  },
+  {
+    "company": "Muon Space",
+    "source_type": "greenhouse",
+    "token": "muonspace"
+  },
+  {
+    "company": "Albedo",
+    "source_type": "greenhouse",
+    "token": "albedo"
+  },
+  {
+    "company": "Ursa Major",
+    "source_type": "greenhouse",
+    "token": "ursamajor"
+  },
+  {
+    "company": "Momentus",
+    "source_type": "greenhouse",
+    "token": "momentus"
+  },
+  {
+    "company": "Locus Robotics",
+    "source_type": "greenhouse",
+    "token": "locusrobotics"
+  },
+  {
+    "company": "Blue River Technology",
+    "source_type": "greenhouse",
+    "token": "bluerivertech"
+  },
+  {
+    "company": "Redwood Materials",
+    "source_type": "greenhouse",
+    "token": "redwoodmaterials"
+  },
+  {
+    "company": "Solid Power",
+    "source_type": "greenhouse",
+    "token": "solidpower"
+  },
+  {
+    "company": "Oklo",
+    "source_type": "greenhouse",
+    "token": "oklo"
+  },
+  {
+    "company": "Kairos Power",
+    "source_type": "greenhouse",
+    "token": "kairospower"
+  },
+  {
+    "company": "Valar Atomics",
+    "source_type": "greenhouse",
+    "token": "valaratomics"
+  },
+  {
+    "company": "PsiQuantum",
+    "source_type": "greenhouse",
+    "token": "psiquantum"
+  },
+  {
+    "company": "IonQ",
+    "source_type": "greenhouse",
+    "token": "ionq"
+  },
+  {
+    "company": "Hermeus",
+    "source_type": "lever",
+    "token": "hermeus"
+  },
+  {
+    "company": "Zoox",
+    "source_type": "lever",
+    "token": "zoox"
+  },
+  {
+    "company": "Waabi",
+    "source_type": "lever",
+    "token": "waabi"
+  },
+  {
+    "company": "Merlin Labs",
+    "source_type": "lever",
+    "token": "merlinlabs"
+  },
+  {
+    "company": "Loft Orbital",
+    "source_type": "lever",
+    "token": "loftorbital"
+  },
+  {
+    "company": "GalvanicK",
+    "source_type": "lever",
+    "token": "galvanick"
+  },
+  {
+    "company": "Bright Machines",
+    "source_type": "lever",
+    "token": "brightmachines"
+  },
+  {
+    "company": "Dexterity",
+    "source_type": "lever",
+    "token": "dexterity"
+  },
+  {
+    "company": "ANYbotics",
+    "source_type": "lever",
+    "token": "anybotics"
+  },
+  {
+    "company": "Sila Nanotechnologies",
+    "source_type": "lever",
+    "token": "sila"
+  },
+  {
+    "company": "Rigetti Computing",
+    "source_type": "lever",
+    "token": "rigetti"
+  },
+  {
+    "company": "Atom Computing",
+    "source_type": "lever",
+    "token": "atomcomputing"
+  },
+  {
+    "company": "Skydio",
+    "source_type": "ashby",
+    "token": "skydio"
+  },
+  {
+    "company": "Saronic",
+    "source_type": "ashby",
+    "token": "saronic"
+  },
+  {
+    "company": "1X Technologies",
+    "source_type": "ashby",
+    "token": "1x"
+  },
+  {
+    "company": "WHOOP",
+    "source_type": "ashby",
+    "token": "whoop"
+  },
+  {
+    "company": "d-Matrix",
+    "source_type": "ashby",
+    "token": "d-matrix"
+  },
+  {
+    "company": "Axelera AI",
+    "source_type": "ashby",
+    "token": "axelera"
+  },
+  {
+    "company": "MatX",
+    "source_type": "ashby",
+    "token": "matx"
+  },
+  {
+    "company": "Eight Sleep",
+    "source_type": "ashby",
+    "token": "eightsleep"
+  },
+  {
+    "company": "OpenAI",
+    "source_type": "ashby",
+    "token": "openai"
+  },
+  {
+    "company": "Boom Supersonic",
+    "source_type": "ashby",
+    "token": "boom"
+  },
+  {
+    "company": "Physical Intelligence",
+    "source_type": "ashby",
+    "token": "physicalintelligence"
+  },
+  {
+    "company": "Form Energy",
+    "source_type": "ashby",
+    "token": "formenergy"
+  },
+  {
+    "company": "Helion Energy",
+    "source_type": "ashby",
+    "token": "helion"
+  },
+  {
+    "company": "Antares",
+    "source_type": "ashby",
+    "token": "antares"
+  },
+  {
+    "company": "Medtronic",
+    "source_type": "workday",
+    "token": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "RTX (Raytheon / Collins / Pratt)",
+    "source_type": "workday",
+    "token": "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Northrop Grumman",
+    "source_type": "workday",
+    "token": "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "General Motors",
+    "source_type": "workday",
+    "token": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Blue Origin",
+    "source_type": "workday",
+    "token": "https://blueorigin.wd5.myworkdayjobs.com/BlueOrigin",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Boston Dynamics",
+    "source_type": "workday",
+    "token": "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Logitech",
+    "source_type": "workday",
+    "token": "https://logitech.wd5.myworkdayjobs.com/Logitech",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Dexcom",
+    "source_type": "workday",
+    "token": "https://dexcom.wd1.myworkdayjobs.com/Dexcom",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Abbott",
+    "source_type": "workday",
+    "token": "https://abbott.wd5.myworkdayjobs.com/abbottcareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Philips",
+    "source_type": "workday",
+    "token": "https://philips.wd3.myworkdayjobs.com/jobs-and-careers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Silicon Labs",
+    "source_type": "workday",
+    "token": "https://silabs.wd1.myworkdayjobs.com/SiliconlabsCareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Leidos",
+    "source_type": "workday",
+    "token": "https://leidos.wd5.myworkdayjobs.com/External",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Motorola Solutions",
+    "source_type": "workday",
+    "token": "https://motorolasolutions.wd5.myworkdayjobs.com/Careers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Johnson Controls",
+    "source_type": "workday",
+    "token": "https://jci.wd5.myworkdayjobs.com/JCI",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Rockwell Automation",
+    "source_type": "workday",
+    "token": "https://rockwellautomation.wd1.myworkdayjobs.com/External_Rockwell_Automation",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Trimble",
+    "source_type": "workday",
+    "token": "https://trimble.wd1.myworkdayjobs.com/TrimbleCareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Ciena",
+    "source_type": "workday",
+    "token": "https://ciena.wd5.myworkdayjobs.com/Careers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "HP",
+    "source_type": "workday",
+    "token": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "HPE",
+    "source_type": "workday",
+    "token": "https://hpe.wd5.myworkdayjobs.com/Jobsathpe",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Carrier",
+    "source_type": "workday",
+    "token": "https://carrier.wd5.myworkdayjobs.com/jobs",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Stryker",
+    "source_type": "workday",
+    "token": "https://stryker.wd1.myworkdayjobs.com/StrykerCareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Insulet",
+    "source_type": "workday",
+    "token": "https://insulet.wd5.myworkdayjobs.com/insuletcareers",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Becton Dickinson",
+    "source_type": "workday",
+    "token": "https://bdx.wd1.myworkdayjobs.com/EXTERNAL_CAREER_SITE_USA",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "GE HealthCare",
+    "source_type": "workday",
+    "token": "https://gehc.wd5.myworkdayjobs.com/GEHC_ExternalSite",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "GE Aerospace",
+    "source_type": "workday",
+    "token": "https://geaerospace.wd5.myworkdayjobs.com/GE_ExternalSite",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Aptiv",
+    "source_type": "workday",
+    "token": "https://aptiv.wd5.myworkdayjobs.com/APTIV_CAREERS",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Magna",
+    "source_type": "workday",
+    "token": "https://wd3.myworkdaysite.com/recruiting/magna/Magna",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Sonos",
+    "source_type": "workday",
+    "token": "https://sonos.wd1.myworkdayjobs.com/Sonos",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Moog",
+    "source_type": "workday",
+    "token": "https://moog.wd5.myworkdayjobs.com/moog_external_career_site",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Curtiss-Wright",
+    "source_type": "workday",
+    "token": "https://curtisswright.wd1.myworkdayjobs.com/CW_External_Career_Site",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "Woodward",
+    "source_type": "workday",
+    "token": "https://woodward.wd5.myworkdayjobs.com/Woodward",
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga"
+    ]
+  },
+  {
+    "company": "RemoteOK (aggregator)",
+    "source_type": "remoteok",
+    "token": "",
+    "run_every_hours": 2
+  },
+  {
+    "company": "Remotive (aggregator)",
+    "source_type": "remotive",
+    "token": "",
+    "run_every_hours": 12,
+    "search_terms": [
+      "embedded",
+      "firmware"
+    ]
+  },
+  {
+    "company": "Jobicy (aggregator)",
+    "source_type": "jobicy",
+    "token": "",
+    "run_every_hours": 2,
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga",
+      "verification"
+    ]
+  },
+  {
+    "company": "Himalayas (aggregator)",
+    "source_type": "himalayas",
+    "token": "",
+    "run_every_hours": 2,
+    "search_terms": [
+      "embedded",
+      "firmware",
+      "rtos",
+      "fpga",
+      "verification"
+    ]
+  },
+  {
+    "company": "HN Who Is Hiring",
+    "source_type": "hn_whoishiring",
+    "token": "",
+    "run_every_hours": 6
   }
 ]

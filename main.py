@@ -2,11 +2,17 @@ import json
 import datetime
 import os
 import re
+import time
 
-from db import init_db, job_exists, save_job
+from db import init_db, job_exists, save_job, get_last_source_run, set_last_source_run
 from slack_notifier import post_job_to_slack, post_status_to_slack
-from filters import is_relevant_role, get_seniority_bucket, is_us_location
+from filters import is_relevant_role, get_seniority_bucket, is_us_location, TITLE_PATTERNS
 from sources import (
+    fetch_remoteok_jobs,
+    fetch_remotive_jobs,
+    fetch_jobicy_jobs,
+    fetch_himalayas_jobs,
+    fetch_hn_whoishiring_jobs,
     fetch_greenhouse_jobs,
     fetch_lever_jobs,
     fetch_smartrecruiters_jobs,
@@ -73,10 +79,41 @@ def make_key(job):
     return f"{company}|{title}|{location}|{url}"
 
 
+def should_run_now(company_record):
+    """
+    Sources with a polite-use limit (e.g. Remotive asks for <= 4 calls/day) set
+    "run_every_hours" in companies.json. GitHub starts the scheduled workflow
+    irregularly (every ~4-12 h in practice), so instead of looking at the
+    clock we check how long ago this source was last fetched (stored in
+    jobs.db, which the workflow commits back after each run).
+    """
+    every = float(company_record.get("run_every_hours") or 0)
+    if every <= 1:
+        return True
+
+    last = get_last_source_run(company_record["company"])
+    if not last:
+        return True
+
+    elapsed_h = (
+        datetime.datetime.utcnow() - datetime.datetime.fromisoformat(last)
+    ).total_seconds() / 3600.0
+    return elapsed_h >= every
+
+
+def mark_source_run(company_record):
+    if float(company_record.get("run_every_hours") or 0) > 1:
+        set_last_source_run(
+            company_record["company"],
+            datetime.datetime.utcnow().isoformat(timespec="seconds"),
+        )
+
+
 def fetch_jobs_for_company(company_record):
     source_type = company_record["source_type"]
-    token = company_record["token"]
+    token = company_record.get("token", "")
     company_name = company_record["company"]
+    search_terms = company_record.get("search_terms")
 
     if source_type == "greenhouse":
         return fetch_greenhouse_jobs(token, company_name)
@@ -86,13 +123,29 @@ def fetch_jobs_for_company(company_record):
 
     if source_type == "smartrecruiters":
         return fetch_smartrecruiters_jobs(token, company_name)
-    
+
     if source_type == "icims":
         return fetch_icims_jobs(token, company_name)
 
     if source_type == "workday":
-        return fetch_workday_jobs(token, company_name)
-    
+        return fetch_workday_jobs(token, company_name, search_terms)
+
+    if source_type == "remoteok":
+        return fetch_remoteok_jobs(search_terms)
+
+    if source_type == "remotive":
+        return fetch_remotive_jobs(search_terms)
+
+    if source_type == "jobicy":
+        return fetch_jobicy_jobs(search_terms)
+
+    if source_type == "himalayas":
+        return fetch_himalayas_jobs(search_terms)
+
+    if source_type == "hn_whoishiring":
+        return fetch_hn_whoishiring_jobs()
+
+
     if source_type == "oracle":
         return fetch_oracle_jobs(token, company_name)
     
@@ -118,52 +171,46 @@ def fetch_jobs_for_company(company_record):
         return fetch_synopsys_jobs(token, company_name)
     
     if source_type == "radancy":
-        return fetch_radancy_jobs(token)
+        return fetch_radancy_jobs(token, company_name)
 
     if source_type == "generic_html":
-        return fetch_generic_html_jobs(token)
+        return fetch_generic_html_jobs(token, company_name)
 
     if source_type == "ashby":
-        return fetch_ashby_jobs(token)
-    
+        return fetch_ashby_jobs(token, company_name)
+
     if source_type == "amazon":
-        return fetch_amazon_jobs(token)
+        return fetch_amazon_jobs(token, company_name)
 
     raise ValueError(f"Unsupported source_type: {source_type}")
 
 
-KEYWORDS = [
-    "verification",
-    "rtl",
-    "asic",
-    "soc",
-    "embedded",
-    "riscv",
-    "cpu",
-    "emulation",
-    "formal"
-]
+_TITLE_REGEXES = [re.compile(p) for p in TITLE_PATTERNS]
 
 
 def is_relevant_title_fast(title):
     t = (title or "").lower()
+    return any(rx.search(t) for rx in _TITLE_REGEXES)
 
-    keyword_patterns = [
-        r"\bverification\b",
-        r"\brtl\b",
-        r"\basic\b",
-        r"\bsoc\b",
-        r"\bembedded\b",
-        r"\brisc[- ]?v\b",
-        r"\bcpu\b",
-        r"\bemulation\b",
-        r"\bformal\b",
-        r"\bfirmware\b",
-        r"\bfpga\b",
-        r"\bdft\b",
-    ]
 
-    return any(re.search(pattern, t) for pattern in keyword_patterns)
+# Sources where a blank location usually means "remote / not specified"
+# rather than "outside the US", so we let those through.
+LENIENT_LOCATION_SOURCES = {
+    "smartrecruiters", "workday", "applejobs", "qualcomm",
+    "remoteok", "hn_whoishiring",
+}
+
+# Slack incoming webhooks allow ~1 message/second. Cap posts per run so a
+# big backlog (e.g. the first run after adding new keywords/sources) does not
+# get rate-limited. Jobs over the cap are NOT saved to the DB, so they are
+# simply posted on the next hourly run.
+MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "150"))
+SECONDS_BETWEEN_POSTS = 1.1
+
+TECHNICAL_ASSOCIATE_TERMS = [
+    "verification", "rtl", "asic", "embedded", "hardware", "soc", "cpu",
+    "formal", "firmware", "rtos", "fpga", "software",
+]
 
 
 def main():
@@ -178,13 +225,22 @@ def main():
     total_fetched = 0
     total_matched = 0
     total_posted = 0
+    deferred = 0
     any_new_jobs = False
 
     for company_record in companies:
         company_name = company_record["company"]
 
+        if company_record.get("enabled") is False:
+            continue
+
+        if not should_run_now(company_record):
+            print(f"{company_name}: skipped this hour (run_every_hours)")
+            continue
+
         try:
             jobs = fetch_jobs_for_company(company_record)
+            mark_source_run(company_record)
             print(f"{company_name}: {len(jobs)} jobs fetched")
             log(f"{company_name}: fetched={len(jobs)}")
             total_fetched += len(jobs)
@@ -198,8 +254,7 @@ def main():
 
                 # Block weak associate noise unless clearly technical
                 if "associate" in title_lower and not any(
-                    x in title_lower
-                    for x in ["verification", "rtl", "asic", "embedded", "hardware", "soc", "cpu", "formal"]
+                    x in title_lower for x in TECHNICAL_ASSOCIATE_TERMS
                 ):
                     continue
 
@@ -209,7 +264,7 @@ def main():
 
                 source_type = job.get("source", "")
 
-                if source_type in ["smartrecruiters", "workday", "applejobs", "qualcomm"]:
+                if source_type in LENIENT_LOCATION_SOURCES:
                     passes_location = us_ok or job["location"] == ""
                 else:
                     passes_location = us_ok
@@ -234,6 +289,13 @@ def main():
                     continue
 
                 seen_runtime.add(runtime_key)
+
+                if total_posted >= MAX_POSTS_PER_RUN:
+                    deferred += 1
+                    continue
+
+                if total_posted > 0:
+                    time.sleep(SECONDS_BETWEEN_POSTS)
 
                 if seniority in ["intern", "entry_level"]:
                     print("MATCHED FRESHER:", job["title"], "|", seniority, "|", job["location"])
@@ -266,6 +328,9 @@ def main():
     print("Total fetched:", total_fetched)
     print("Total matched:", total_matched)
     print("Total posted:", total_posted)
+    if deferred:
+        print(f"Deferred to next run (MAX_POSTS_PER_RUN={MAX_POSTS_PER_RUN}):", deferred)
+        log(f"DEFERRED | {deferred} jobs over per-run cap, will post next run")
 
     if total_posted == 0:
         msg = "No new jobs in this run."

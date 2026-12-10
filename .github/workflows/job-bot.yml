@@ -11,6 +11,7 @@ permissions:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     env:
       SLACK_WEBHOOK_ALL: ${{ secrets.SLACK_WEBHOOK_ALL }}

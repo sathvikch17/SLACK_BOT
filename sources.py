@@ -1,4 +1,5 @@
 import re
+import time
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
@@ -13,6 +14,26 @@ HEADERS = {
 }
 
 MAX_JOBS_PER_COMPANY = 300
+
+# Cap per search term when a source is queried with several keywords.
+MAX_JOBS_PER_SEARCH_TERM = 60
+
+# Pause before every Workday API page request (seconds).
+WORKDAY_REQUEST_DELAY = 0.75
+
+# Extra title keywords added to the per-company prefilters below so that
+# embedded / firmware / RTOS roles are not dropped before main.py sees them.
+EMBEDDED_TITLE_KEYWORDS = [
+    "embedded", "firmware", "rtos", "freertos", "zephyr", "threadx",
+    "vxworks", "qnx", "real-time", "bsp", "board support", "bootloader",
+    "device driver", "kernel", "embedded linux", "yocto", "microcontroller",
+    "mcu", "bare metal", "bare-metal", "autosar", "flight software",
+    "low-level", "low level",
+]
+
+# Default keyword searches for search-capable sources (Workday sites and
+# job-board APIs) when companies.json does not give "search_terms".
+DEFAULT_SEARCH_TERMS = ["embedded", "firmware", "rtos", "fpga"]
 
 
 def _build_session() -> requests.Session:
@@ -381,11 +402,21 @@ def _post_workday_json(api_url: str, base_url: str, payload: dict):
 
 
 # ---------------- WORKDAY ----------------
-def fetch_workday_jobs(base_url: str, company_name: str):
+def fetch_workday_jobs(base_url: str, company_name: str, search_terms=None):
+    """
+    search_terms (optional, from companies.json):
+      - None / missing -> original behaviour: newest postings, no keyword.
+      - list of strings -> one Workday search per term (Workday ANDs words in
+        a single query, so each keyword is searched separately). Use "" in
+        the list to also include the plain unfiltered pull.
+    """
+    if not search_terms:
+        search_terms = [""]
+
     host, site_path, api_candidates = _candidate_workday_api_urls(base_url)
 
     jobs = []
-    offset = 0
+    seen_urls = set()
     limit = 20
     working_api_url = None
 
@@ -410,60 +441,87 @@ def fetch_workday_jobs(base_url: str, company_name: str):
             f"No working Workday API endpoint found for {company_name}: {base_url}"
         )
 
-    while True:
-        payload = {
-            "appliedFacets": {},
-            "limit": limit,
-            "offset": offset,
-            "searchText": ""
-        }
+    rate_limited = False
 
-        data = _post_workday_json(working_api_url, base_url, payload)
-        if not isinstance(data, dict):
+    for term in search_terms:
+        if rate_limited:
             break
 
-        postings = data.get("jobPostings", [])
-        if not postings:
-            break
+        term = (term or "").strip()
+        # Plain pull keeps the original 300 cap; keyword searches get their own cap.
+        term_cap = MAX_JOBS_PER_COMPANY if term == "" else MAX_JOBS_PER_SEARCH_TERM
+        term_count = 0
+        offset = 0
 
-        for job in postings:
-            title = (job.get("title") or "").strip()
-            external_path = (job.get("externalPath") or "").strip()
+        while term_count < term_cap:
+            payload = {
+                "appliedFacets": {},
+                "limit": limit,
+                "offset": offset,
+                "searchText": term
+            }
 
-            if external_path.startswith("/"):
-                external_path = external_path[1:]
+            # Workday's career-site API is shared infrastructure; space out
+            # requests so the bot looks like a person paging through results.
+            time.sleep(WORKDAY_REQUEST_DELAY)
 
-            absolute_url = (
-                f"https://{host}/{site_path}/{external_path}"
-                if external_path else base_url
-            )
+            try:
+                data = _post_workday_json(working_api_url, base_url, payload)
+            except Exception as e:
+                print(f"{company_name} Workday search '{term}' failed: {e}")
+                # If Workday is throttling us, stop this company for this run
+                # instead of retrying more searches against it.
+                if "429" in str(e) or "too many" in str(e).lower():
+                    rate_limited = True
+                break
 
-            location = (
-                (job.get("locationsText") or "").strip()
-                or (job.get("location") or "").strip()
-            )
+            if not isinstance(data, dict):
+                break
 
-            bullet_fields = job.get("bulletFields") or []
-            description_text = (
-                " ".join(bullet_fields) if isinstance(bullet_fields, list) else ""
-            )
+            postings = data.get("jobPostings", [])
+            if not postings:
+                break
 
-            jobs.append({
-                "company": company_name,
-                "title": title,
-                "location": location,
-                "url": absolute_url,
-                "description": description_text,
-                "source": "workday"
-            })
+            for job in postings:
+                title = (job.get("title") or "").strip()
+                external_path = (job.get("externalPath") or "").strip()
 
-            if len(jobs) >= MAX_JOBS_PER_COMPANY:
-                return jobs
+                if external_path.startswith("/"):
+                    external_path = external_path[1:]
 
-        offset += limit
+                absolute_url = (
+                    f"https://{host}/{site_path}/{external_path}"
+                    if external_path else base_url
+                )
 
-        if len(postings) < limit:
-            break
+                term_count += 1
+                if absolute_url in seen_urls:
+                    continue
+                seen_urls.add(absolute_url)
+
+                location = (
+                    (job.get("locationsText") or "").strip()
+                    or (job.get("location") or "").strip()
+                )
+
+                bullet_fields = job.get("bulletFields") or []
+                description_text = (
+                    " ".join(bullet_fields) if isinstance(bullet_fields, list) else ""
+                )
+
+                jobs.append({
+                    "company": company_name,
+                    "title": title,
+                    "location": location,
+                    "url": absolute_url,
+                    "description": description_text,
+                    "source": "workday"
+                })
+
+            offset += limit
+
+            if len(postings) < limit:
+                break
 
     return jobs
 
@@ -931,7 +989,7 @@ def fetch_amd_jobs(base_url: str, company_name: str):
         "rtl", "asic", "soc", "cpu", "gpu", "ASIC Design Verification Engineer", "ASIC Verification Engineer", "Silicon Design Verification Engineer",
         "silicon", "pre-silicon", "post-silicon", "Hardware Engineering",
         "firmware", "embedded", "fpga", "dft", "emulation"
-    ]
+    ] + EMBEDDED_TITLE_KEYWORDS
 
     blocked_keywords = [
         "ai & society", "society", "social science",
@@ -1067,7 +1125,7 @@ def fetch_qualcomm_jobs(base_url: str, company_name: str):
         "memory subsystem",
         "hbm",
         "lpddr"
-    ]
+    ] + EMBEDDED_TITLE_KEYWORDS
 
     blocked_keywords = [
         "attorney",
@@ -1188,7 +1246,7 @@ def fetch_microsoft_jobs(base_url: str, company_name: str):
         "fpga",
         "dft",
         "emulation"
-    ]
+    ] + EMBEDDED_TITLE_KEYWORDS
 
     blocked_keywords = [
         "ai & society",
@@ -1330,7 +1388,7 @@ def fetch_globalfoundries_jobs(base_url: str, company_name: str):
         "pdk",
         "test development",
         "design enablement"
-    ]
+    ] + EMBEDDED_TITLE_KEYWORDS
 
     blocked_keywords = [
         "attorney",
@@ -1487,7 +1545,7 @@ def fetch_synopsys_jobs(base_url: str, company_name: str):
         "memory subsystem",
         "hbm",
         "lpddr"
-    ]
+    ] + EMBEDDED_TITLE_KEYWORDS
 
     page = 1
 
@@ -1593,11 +1651,15 @@ def fetch_synopsys_jobs(base_url: str, company_name: str):
 
     return jobs
 
-def fetch_radancy_jobs(url):
+def fetch_radancy_jobs(url, company_name="Unknown"):
+    from urllib.parse import urljoin
+
     jobs = []
+    seen = set()
 
     try:
         r = requests.get(url, headers=HEADERS, timeout=20)
+        r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
 
         for a in soup.select("a[href*='/job/']"):
@@ -1606,27 +1668,41 @@ def fetch_radancy_jobs(url):
             if len(title) < 4:
                 continue
 
-            link = a.get("href")
+            link = urljoin(url, a.get("href", ""))
 
-            if link.startswith("/"):
-                link = url.rstrip("/") + link
+            if link in seen:
+                continue
+            seen.add(link)
+
+            location = ""
+            loc_tag = a.find_next(class_="job-location")
+            if loc_tag:
+                location = loc_tag.get_text(" ", strip=True)
 
             jobs.append({
+                "company": company_name,
                 "title": title,
-                "location": "",
-                "url": link
+                "location": location,
+                "url": link,
+                "description": "",
+                "source": "radancy"
             })
 
     except Exception as e:
-        print(f"Radancy failed: {e}")
+        print(f"Radancy failed for {company_name}: {e}")
 
     return jobs
 
-def fetch_generic_html_jobs(url):
+
+def fetch_generic_html_jobs(url, company_name="Unknown"):
+    from urllib.parse import urljoin
+
     jobs = []
+    seen = set()
 
     try:
         r = requests.get(url, headers=HEADERS, timeout=20)
+        r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
 
         for a in soup.find_all("a", href=True):
@@ -1638,57 +1714,70 @@ def fetch_generic_html_jobs(url):
                 "verification",
                 "rtl",
                 "firmware",
+                "embedded",
                 "design"
             ]):
 
-                link = a["href"]
+                link = urljoin(url, a["href"])
 
-                if link.startswith("/"):
-                    link = url.rstrip("/") + link
+                if link in seen:
+                    continue
+                seen.add(link)
 
                 jobs.append({
+                    "company": company_name,
                     "title": text,
                     "location": "",
-                    "url": link
+                    "url": link,
+                    "description": "",
+                    "source": "generic_html"
                 })
 
     except Exception as e:
-        print(f"Generic HTML failed: {e}")
+        print(f"Generic HTML failed for {company_name}: {e}")
 
     return jobs
 
-def fetch_ashby_jobs(company):
+
+# ---------------- ASHBY (public posting API) ----------------
+def fetch_ashby_jobs(board_name, company_name="Unknown"):
+    """
+    Uses Ashby's documented public job-board API:
+      https://api.ashbyhq.com/posting-api/job-board/<board_name>
+    """
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{board_name}"
+    response = SESSION.get(url, timeout=20)
+    response.raise_for_status()
+
     jobs = []
+    for job in response.json().get("jobs", []):
+        if job.get("isListed") is False:
+            continue
 
-    url = f"https://jobs.ashbyhq.com/{company}"
+        location = (job.get("location") or "").strip()
+        address = ((job.get("address") or {}).get("postalAddress") or {})
+        country = (address.get("addressCountry") or "").strip()
+        if country and country.lower() not in location.lower():
+            location = f"{location}, {country}" if location else country
+        if job.get("isRemote") and "remote" not in location.lower():
+            location = f"{location} (Remote)" if location else "Remote"
 
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=20)
-        soup = BeautifulSoup(r.text, "html.parser")
+        jobs.append({
+            "company": company_name,
+            "title": (job.get("title") or "").strip(),
+            "location": location,
+            "url": (job.get("jobUrl") or job.get("applyUrl") or "").strip(),
+            "description": job.get("descriptionPlain") or "",
+            "source": "ashby"
+        })
 
-        for a in soup.find_all("a", href=True):
-            href = a["href"]
-            title = a.get_text(" ", strip=True)
-
-            if not title:
-                continue
-
-            if "/etched/" in href.lower() or "/job/" in href.lower():
-                if href.startswith("/"):
-                    href = "https://jobs.ashbyhq.com" + href
-
-                jobs.append({
-                    "title": title,
-                    "location": "",
-                    "url": href
-                })
-
-    except Exception as e:
-        print(f"Ashby failed: {e}")
+        if len(jobs) >= MAX_JOBS_PER_COMPANY:
+            break
 
     return jobs
 
-def fetch_amazon_jobs(url):
+
+def fetch_amazon_jobs(url, company_name="Amazon"):
     jobs = []
 
     try:
@@ -1714,11 +1803,12 @@ def fetch_amazon_jobs(url):
                     job_url = job_path
 
                 jobs.append({
-                    "company": "Amazon",
+                    "company": company_name,
                     "source": "amazon",
                     "title": title,
                     "location": location,
                     "url": job_url,
+                    "description": job.get("basic_qualifications", "") or "",
                 })
 
             if len(data.get("jobs", [])) < limit:
@@ -1728,5 +1818,219 @@ def fetch_amazon_jobs(url):
 
     except Exception as e:
         print(f"Amazon failed: {e}")
+
+    return jobs
+
+
+# =====================================================================
+# JOB-BOARD AGGREGATORS
+# All of these are public APIs published for programmatic use.
+# Sites that block automated access (LinkedIn, Indeed, Glassdoor,
+# Handshake, ...) are deliberately NOT used.
+# =====================================================================
+
+def _terms(search_terms):
+    terms = [t for t in (search_terms or DEFAULT_SEARCH_TERMS) if t and t.strip()]
+    return terms or DEFAULT_SEARCH_TERMS
+
+
+def _strip_html(html_text):
+    if not html_text:
+        return ""
+    return BeautifulSoup(html_text, "html.parser").get_text(" ", strip=True)
+
+
+# ---------------- REMOTE OK ----------------
+def fetch_remoteok_jobs(search_terms=None):
+    """
+    https://remoteok.com/api  (public JSON feed; their terms ask that you
+    link back to the RemoteOK job URL, which is what we post to Slack).
+    The feed is small, so we pull it once and filter in main.py.
+    """
+    response = SESSION.get("https://remoteok.com/api", timeout=30)
+    response.raise_for_status()
+
+    jobs = []
+    for job in response.json():
+        if not isinstance(job, dict) or not job.get("position"):
+            continue  # first element is the legal notice
+
+        jobs.append({
+            "company": (job.get("company") or "Unknown").strip(),
+            "title": job.get("position", "").strip(),
+            "location": (job.get("location") or "").strip(),
+            "url": job.get("url") or job.get("apply_url") or "",
+            "description": " ".join(job.get("tags") or []) + " " + _strip_html(job.get("description", ""))[:2000],
+            "source": "remoteok",
+            "via": "Remote OK (https://remoteok.com)"
+        })
+
+    return jobs
+
+
+# ---------------- REMOTIVE ----------------
+def fetch_remotive_jobs(search_terms=None):
+    """
+    https://remotive.com/api/remote-jobs  (public API; they ask for at most a
+    few requests per day, so this source has "run_every_hours" in
+    companies.json).
+    """
+    jobs = []
+    seen = set()
+
+    for term in _terms(search_terms):
+        response = SESSION.get(
+            "https://remotive.com/api/remote-jobs",
+            params={"search": term, "limit": 100},
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        for job in response.json().get("jobs", []):
+            url = job.get("url", "")
+            if url in seen:
+                continue
+            seen.add(url)
+
+            jobs.append({
+                "company": (job.get("company_name") or "Unknown").strip(),
+                "title": (job.get("title") or "").strip(),
+                "location": (job.get("candidate_required_location") or "").strip(),
+                "url": url,
+                "description": _strip_html(job.get("description", ""))[:2000],
+                "source": "remotive",
+            "via": "Remotive (https://remotive.com)"
+            })
+
+    return jobs
+
+
+# ---------------- JOBICY ----------------
+def fetch_jobicy_jobs(search_terms=None):
+    """https://jobicy.com/api/v2/remote-jobs (public API, US-filtered)."""
+    jobs = []
+    seen = set()
+
+    for term in _terms(search_terms):
+        response = SESSION.get(
+            "https://jobicy.com/api/v2/remote-jobs",
+            params={"count": 50, "geo": "usa", "tag": term},
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        for job in response.json().get("jobs", []):
+            url = job.get("url", "")
+            if url in seen:
+                continue
+            seen.add(url)
+
+            geo = (job.get("jobGeo") or "").strip()
+            if geo.lower() in ("usa", "us"):
+                geo = "United States (Remote)"
+
+            jobs.append({
+                "company": (job.get("companyName") or "Unknown").strip(),
+                "title": (job.get("jobTitle") or "").strip(),
+                "location": geo,
+                "url": url,
+                "description": _strip_html(job.get("jobExcerpt", "")),
+                "source": "jobicy",
+            "via": "Jobicy (https://jobicy.com)"
+            })
+
+    return jobs
+
+
+# ---------------- HIMALAYAS ----------------
+def fetch_himalayas_jobs(search_terms=None):
+    """https://himalayas.app/jobs/api/search?q=...  (public API)."""
+    jobs = []
+    seen = set()
+
+    for term in _terms(search_terms):
+        response = SESSION.get(
+            "https://himalayas.app/jobs/api/search",
+            params={"q": term},
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        for job in response.json().get("jobs", []):
+            url = job.get("applicationLink") or job.get("guid") or ""
+            if url in seen:
+                continue
+            seen.add(url)
+
+            restrictions = job.get("locationRestrictions") or []
+            if not restrictions:
+                location = "Remote (Worldwide)"
+            elif "United States" in restrictions:
+                location = "United States (Remote)"
+            else:
+                location = ", ".join(restrictions)
+
+            jobs.append({
+                "company": (job.get("companyName") or "Unknown").strip(),
+                "title": (job.get("title") or "").strip(),
+                "location": location,
+                "url": url,
+                "description": _strip_html(job.get("excerpt", "")),
+                "source": "himalayas",
+            "via": "Himalayas (https://himalayas.app)"
+            })
+
+    return jobs
+
+
+# ---------------- HACKER NEWS "WHO IS HIRING" ----------------
+def fetch_hn_whoishiring_jobs():
+    """
+    Reads the latest monthly "Ask HN: Who is hiring?" thread through the
+    public HN Algolia API. Each top-level comment is one posting; by
+    convention its first line is "Company | Role | Location | ...".
+    """
+    search = SESSION.get(
+        "https://hn.algolia.com/api/v1/search_by_date",
+        params={"tags": "story,author_whoishiring", "query": "who is hiring", "hitsPerPage": 5},
+        timeout=30,
+    )
+    search.raise_for_status()
+
+    story = next(
+        (h for h in search.json().get("hits", [])
+         if "who is hiring" in (h.get("title") or "").lower()),
+        None,
+    )
+    if not story:
+        return []
+
+    item = SESSION.get(f"https://hn.algolia.com/api/v1/items/{story['objectID']}", timeout=60)
+    item.raise_for_status()
+
+    jobs = []
+    for comment in item.json().get("children", []):
+        text_html = comment.get("text") or ""
+        if not text_html:
+            continue
+
+        # First paragraph is the header line.
+        first_para = re.split(r"<p>", text_html, maxsplit=1)[0]
+        header = _strip_html(first_para)
+        if not header or "|" not in header:
+            continue
+
+        parts = [p.strip() for p in header.split("|") if p.strip()]
+        company = parts[0][:80] if parts else "Unknown"
+
+        jobs.append({
+            "company": company,
+            "title": header[:200],
+            "location": header[:300],
+            "url": f"https://news.ycombinator.com/item?id={comment.get('id')}",
+            "description": _strip_html(text_html)[:2000],
+            "source": "hn_whoishiring",
+            "via": "Hacker News Who is hiring"
+        })
 
     return jobs

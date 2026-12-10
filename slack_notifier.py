@@ -24,14 +24,19 @@ def _get_webhook(channel_type: str) -> str:
 
 
 def _build_payload(job: dict) -> dict:
-    return {
-        "text": (
-            f"*{job['title']}*\n"
-            f"Company: {job['company']}\n"
-            f"Location: {job['location']}\n"
-            f"{job['url']}"
-        )
-    }
+    text = (
+        f"*{job['title']}*\n"
+        f"Company: {job['company']}\n"
+        f"Location: {job['location']}\n"
+        f"{job['url']}"
+    )
+
+    # Job-board APIs (Remote OK, Remotive, Jobicy, Himalayas, ...)
+    # require crediting them as the source in exchange for free API access.
+    if job.get("via"):
+        text += f"\nSource: {job['via']}"
+
+    return {"text": text}
 
 
 def _post_with_retries(webhook: str, payload: dict, retries: int = 3) -> None:
