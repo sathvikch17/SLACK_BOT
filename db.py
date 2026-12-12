@@ -104,10 +104,16 @@ def get_evaluation(dedup_key):
     conn = sqlite3.connect(DB_NAME)
     cur = conn.cursor()
     _ensure_evaluations(cur)
-    cur.execute("SELECT data FROM evaluations WHERE dedup_key = ?", (dedup_key,))
+    cur.execute("SELECT data, updated_at FROM evaluations WHERE dedup_key = ?", (dedup_key,))
     row = cur.fetchone()
     conn.close()
-    return json.loads(row[0]) if row else None
+    if not row:
+        return None
+    data = json.loads(row[0])
+    # Jobs held before "held_since" existed: count from when they were saved.
+    if data.get("decision") in ("high", "check") and not data.get("held_since") and row[1]:
+        data["held_since"] = str(row[1]).replace(" ", "T")[:19]
+    return data
 
 
 def set_evaluation(dedup_key, score):

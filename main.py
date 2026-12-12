@@ -203,8 +203,20 @@ MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "150"))
 SECONDS_BETWEEN_POSTS = 1.1
 
 # Tiers: companies marked "tier": "mnc" in companies.json are only posted
-# when no startup / mid-size job qualified in this run.
+# when no startup / mid-size job qualified in this run, or after waiting
+# MNC_MAX_HOLD_HOURS.
 DECISION_ORDER = {"high": 0, "check": 1}
+
+# A held MNC job is posted anyway once it has waited this long.
+MNC_MAX_HOLD_HOURS = 24
+
+
+def held_hours(score):
+    since = score.get("held_since")
+    if not since:
+        return 0.0
+    delta = datetime.datetime.utcnow() - datetime.datetime.fromisoformat(since)
+    return delta.total_seconds() / 3600.0
 
 
 def company_tier(company_record):
@@ -317,18 +329,27 @@ def main():
                 print(f"   error scoring {job.get('title')}: {e}")
                 log(f"ERROR | {company_name} | {job.get('title')} | {e}")
 
-    # ---- Priority: startups / mid-size first; MNCs only if none qualified ----
+    # ---- Priority: startups / mid-size first; MNCs only if none qualified,
+    #      or once an MNC job has been held for MNC_MAX_HOLD_HOURS. ----
     priority = [c for c in candidates if c[0] != "mnc"]
     mnc = [c for c in candidates if c[0] == "mnc"]
 
     if priority:
-        to_post, to_hold = priority, mnc
-        print(f"\n{len(priority)} startup/mid-size jobs qualified; holding {len(mnc)} MNC jobs.")
+        waited = [c for c in mnc if held_hours(c[2]) >= MNC_MAX_HOLD_HOURS]
+        still_waiting = [c for c in mnc if c not in waited]
+        to_post, to_hold = priority, still_waiting
+        print(f"\n{len(priority)} startup/mid-size jobs qualified; "
+              f"{len(waited)} MNC jobs waited {MNC_MAX_HOLD_HOURS}h+ and post after them; "
+              f"holding {len(still_waiting)} MNC jobs.")
     else:
+        waited = []
         to_post, to_hold = mnc, []
         print(f"\nNo startup/mid-size jobs qualified; posting {len(mnc)} MNC jobs.")
 
+    # Startups (HIGH, then CHECK) first; MNC jobs that waited long enough last.
     to_post.sort(key=lambda c: DECISION_ORDER.get(c[2]["decision"], 9))
+    waited.sort(key=lambda c: DECISION_ORDER.get(c[2]["decision"], 9))
+    to_post = to_post + waited
 
     for i, (tier, job, score, key) in enumerate(to_post):
         if total_posted >= MAX_POSTS_PER_RUN:
@@ -353,7 +374,9 @@ def main():
         log(f"POSTED {score['decision'].upper()} | {tier} | {job['company']} | {job['title']} | {job['location']}")
 
     # Held jobs keep their score so the next run does not re-fetch them.
+    now_iso = datetime.datetime.utcnow().isoformat(timespec="seconds")
     for tier, job, score, key in to_hold:
+        score.setdefault("held_since", now_iso)
         set_evaluation(key, score)
         held += 1
 
