@@ -24,7 +24,8 @@ def _get_webhook(channel_type: str) -> str:
     return webhook
 
 
-def _build_payload(job: dict, score: dict = None, tier: str = None, contacts=None) -> dict:
+def _build_payload(job: dict, score: dict = None, tier: str = None, contacts=None,
+                   named=None, hints=None) -> dict:
     lines = []
 
     if score:
@@ -56,6 +57,12 @@ def _build_payload(job: dict, score: dict = None, tier: str = None, contacts=Non
             if c.get("email"):
                 entry += f" – {c['email']} ({c['quality']})"
             lines.append(entry)
+
+    if named:
+        lines.append(":pushpin: *Named in the posting:* " + ", ".join(named))
+
+    if hints:
+        lines.append(":mag: *Who to look for:* " + " · ".join(hints))
 
     text = "\n".join(lines)
 
@@ -102,9 +109,9 @@ def _post_with_retries(webhook: str, payload: dict, retries: int = 3) -> None:
     raise RuntimeError(f"Slack webhook failed after {retries} retries.")
 
 
-def post_job_to_slack(job, channel_type, score=None, tier=None, contacts=None):
+def post_job_to_slack(job, channel_type, score=None, tier=None, contacts=None, named=None, hints=None):
     webhook = _get_webhook(channel_type)
-    payload = _build_payload(job, score=score, tier=tier, contacts=contacts)
+    payload = _build_payload(job, score=score, tier=tier, contacts=contacts, named=named, hints=hints)
     _post_with_retries(webhook, payload, retries=3)
 
 def post_status_to_slack(message):

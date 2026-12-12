@@ -5,8 +5,11 @@ Only Hunter's API is used. No LinkedIn and no scraping of any website.
 
 Budget (Hunter free plan = 50 credits a month, 1 credit per person found):
   - HIGH jobs:  up to 2 contacts (a recruiter + an engineering lead)
-  - CHECK jobs: 1 contact, only while more than CHECK_CREDIT_RESERVE credits
-                remain this month, so HIGH jobs always have credits.
+  - CHECK jobs: no Hunter credits. They get free "who to look for" role
+                hints instead (see role_hints).
+
+Every post also shows any contact the job posting itself names
+(see named_in_posting); that text is already in the posting, so it is free.
 
 PRIVACY: this repo is public, and GitHub Actions logs of public repos are
 public too. Contacts are therefore NEVER printed, logged, or saved to
@@ -16,13 +19,12 @@ Set the GitHub secret HUNTER_API_KEY to turn this on. Without it, jobs are
 posted exactly as before, just without contacts.
 """
 import os
+import re
 import requests
 
 HUNTER_API = "https://api.hunter.io/v2"
 
-CONTACTS_PER_HIGH = 2
-CONTACTS_PER_CHECK = 1
-CHECK_CREDIT_RESERVE = 20   # CHECK lookups stop when credits drop to this
+CONTACTS_PER_HIGH = 2   # all Hunter credits go to HIGH jobs
 
 # Domains for companies whose name alone is ambiguous or differs from the
 # website. Anything not listed is looked up by company name.
@@ -116,8 +118,6 @@ class HunterBudget:
             return 0
         if decision == "high":
             return int(min(CONTACTS_PER_HIGH, max(self.remaining, 0)))
-        if decision == "check" and self.remaining > CHECK_CREDIT_RESERVE:
-            return CONTACTS_PER_CHECK
         return 0
 
     def spend(self, n):
@@ -198,3 +198,67 @@ def find_contacts(job, decision, budget):
 
     budget.spend(len(contacts))
     return contacts
+
+
+# ---------------------------------------------------------------------------
+# Free extras: no API calls at all.
+# ---------------------------------------------------------------------------
+
+_NEW_GRAD_LEVELS = re.compile(r"grad|graduate|entry|early career|university|2026|2027|intern", re.I)
+
+
+def role_hints(job, score):
+    """Job titles worth searching for at this company. Costs nothing."""
+    company = (job.get("company") or "").strip()
+    if not company:
+        return []
+    level_text = " ".join((score or {}).get("level") or []) + " " + (job.get("title") or "")
+    recruiter = "University Recruiter" if _NEW_GRAD_LEVELS.search(level_text) else "Technical Recruiter"
+    lane = "Firmware" if "firmware" in (job.get("title") or "").lower() else "Embedded Software"
+    return [f"{company} {recruiter}", f"{company} {lane} Engineering Manager"]
+
+
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+# Addresses that are about benefits, legal, privacy or accessibility, not hiring.
+_SKIP_EMAIL_RE = re.compile(
+    r"accommodat|accessib|disabilit|privacy|eeo|equal|legal|benefit|payroll|"
+    r"noreply|no-reply|donotreply|support@|help@|security@|abuse@|fraud|example\.com", re.I)
+
+_NAME = r"([A-Z][a-z]+(?:[ -][A-Z][a-zA-Z'-]+){1,2})"
+_NAME_RES = [
+    re.compile(r"(?i:recruiter|hiring manager|hiring lead|point of contact|talent partner)\s*(?:is|:|-|–)\s*" + _NAME),
+    re.compile(r"(?i:reach out to|contact|email|message|ask for)\s+" + _NAME + r"(?=\s*(?:at|\(|,|\.|-|–|$))"),
+    re.compile(_NAME + r"\s*(?:,|-|–|\()\s*(?i:recruiter|technical recruiter|university recruiter|hiring manager|talent acquisition)"),
+]
+_NOT_NAMES = {"us", "our", "the", "human resources", "talent acquisition", "people team", "hr",
+              "equal opportunity", "united states", "the team", "hiring team", "recruiting team"}
+
+
+def named_in_posting(job, limit=2):
+    """
+    Contacts the job posting itself names (a recruiter, hiring manager, or
+    hiring email). The text is already public in the posting; nothing is
+    fetched and nothing is stored.
+    """
+    text = job.get("description") or ""
+    if not text:
+        return []
+    found, seen = [], set()
+
+    for rx in _NAME_RES:
+        for m in rx.finditer(text):
+            name = m.group(1).strip()
+            if name.lower() in _NOT_NAMES or any(w.lower() in _NOT_NAMES for w in name.split()[:1]):
+                continue
+            if name.lower() not in seen:
+                seen.add(name.lower())
+                found.append(name)
+
+    for m in _EMAIL_RE.finditer(text):
+        email = m.group(0).rstrip(".")
+        if _SKIP_EMAIL_RE.search(email) or email.lower() in seen:
+            continue
+        seen.add(email.lower())
+        found.append(email)
+
+    return found[:limit]

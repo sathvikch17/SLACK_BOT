@@ -9,7 +9,7 @@ from db import (
     get_evaluation, set_evaluation, delete_evaluation,
 )
 from slack_notifier import post_job_to_slack, post_status_to_slack
-from contacts import HunterBudget, find_contacts
+from contacts import HunterBudget, find_contacts, named_in_posting, role_hints
 from filters import is_us_location, title_matches, title_hard_reject, excluded_company, score_job
 from sources import (
     fetch_description,
@@ -367,9 +367,13 @@ def main():
         # Contacts are looked up only for jobs actually being posted, and are
         # never printed or saved (public repo + public Actions logs).
         contacts = find_contacts(job, score["decision"], hunter)
+        named = named_in_posting(job)
+        # Role hints for CHECK jobs, and for HIGH jobs where Hunter found no one.
+        hints = role_hints(job, score) if not contacts else []
 
         try:
-            post_job_to_slack(job, channel_type="all", score=score, tier=tier, contacts=contacts)
+            post_job_to_slack(job, channel_type="all", score=score, tier=tier,
+                              contacts=contacts, named=named, hints=hints)
         except Exception as e:
             print(f"Slack post failed for {job['title']}: {e}")
             log(f"ERROR | slack | {job['company']} | {job['title']} | {e}")
