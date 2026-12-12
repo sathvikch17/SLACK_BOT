@@ -9,6 +9,7 @@ from db import (
     get_evaluation, set_evaluation, delete_evaluation,
 )
 from slack_notifier import post_job_to_slack, post_status_to_slack
+from contacts import HunterBudget, find_contacts
 from filters import is_us_location, title_matches, title_hard_reject, excluded_company, score_job
 from sources import (
     fetch_description,
@@ -351,6 +352,10 @@ def main():
     waited.sort(key=lambda c: DECISION_ORDER.get(c[2]["decision"], 9))
     to_post = to_post + waited
 
+    hunter = HunterBudget()
+    if hunter.enabled:
+        print(f"Hunter contacts on ({int(hunter.remaining)} credits left this month)")
+
     for i, (tier, job, score, key) in enumerate(to_post):
         if total_posted >= MAX_POSTS_PER_RUN:
             to_hold.extend(to_post[i:])
@@ -359,8 +364,12 @@ def main():
         if total_posted > 0:
             time.sleep(SECONDS_BETWEEN_POSTS)
 
+        # Contacts are looked up only for jobs actually being posted, and are
+        # never printed or saved (public repo + public Actions logs).
+        contacts = find_contacts(job, score["decision"], hunter)
+
         try:
-            post_job_to_slack(job, channel_type="all", score=score, tier=tier)
+            post_job_to_slack(job, channel_type="all", score=score, tier=tier, contacts=contacts)
         except Exception as e:
             print(f"Slack post failed for {job['title']}: {e}")
             log(f"ERROR | slack | {job['company']} | {job['title']} | {e}")

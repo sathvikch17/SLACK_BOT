@@ -16,6 +16,8 @@ jobs:
     env:
       SLACK_WEBHOOK_ALL: ${{ secrets.SLACK_WEBHOOK_ALL }}
       SLACK_WEBHOOK_FRESHER: ${{ secrets.SLACK_WEBHOOK_FRESHER }}
+      # Optional: Hunter.io key for recruiter/engineer contacts on posts.
+      HUNTER_API_KEY: ${{ secrets.HUNTER_API_KEY }}
 
     steps:
       - name: Checkout repository
