@@ -216,8 +216,8 @@
   },
   {
     "company": "Applied Intuition",
-    "source_type": "greenhouse",
-    "token": "co58owxtuvc3ql11n5p1b79mj5flai45kbbwmpk5zvyfvj7tphwrf7kj9r0vr8krxku3n93jffzugl2w8420bfji9ar3q8hle6ty"
+    "source_type": "ashby",
+    "token": "applied"
   },
   {
     "company": "Ethernovia",
@@ -1039,5 +1039,1201 @@
     "source_type": "hn_whoishiring",
     "token": "",
     "run_every_hours": 6
+  },
+  {
+    "company": "Aeva",
+    "source_type": "lever",
+    "token": "aeva"
+  },
+  {
+    "company": "Alarm.com",
+    "source_type": "greenhouse",
+    "token": "alarmcom",
+    "tier": "mnc"
+  },
+  {
+    "company": "Ambi Robotics",
+    "source_type": "lever",
+    "token": "ambirobotics"
+  },
+  {
+    "company": "Antora Energy",
+    "source_type": "greenhouse",
+    "token": "antora"
+  },
+  {
+    "company": "Augury",
+    "source_type": "greenhouse",
+    "token": "augury"
+  },
+  {
+    "company": "Base Power",
+    "source_type": "ashby",
+    "token": "base-power"
+  },
+  {
+    "company": "Bedrock Robotics",
+    "source_type": "ashby",
+    "token": "bedrock-robotics"
+  },
+  {
+    "company": "Beta Technologies",
+    "source_type": "greenhouse",
+    "token": "betatechnologiesinc"
+  },
+  {
+    "company": "BioIntelliSense",
+    "source_type": "lever",
+    "token": "biointellisense"
+  },
+  {
+    "company": "Bot Auto",
+    "source_type": "greenhouse",
+    "token": "botauto"
+  },
+  {
+    "company": "Built Robotics",
+    "source_type": "ashby",
+    "token": "built-robotics"
+  },
+  {
+    "company": "Cala Health",
+    "source_type": "greenhouse",
+    "token": "calahealth"
+  },
+  {
+    "company": "Cambium Networks",
+    "source_type": "lever",
+    "token": "cambiumnetworks"
+  },
+  {
+    "company": "Carbon Robotics",
+    "source_type": "ashby",
+    "token": "carbon-robotics"
+  },
+  {
+    "company": "Ceribell",
+    "source_type": "greenhouse",
+    "token": "ceribell"
+  },
+  {
+    "company": "ChargePoint",
+    "source_type": "greenhouse",
+    "token": "chargepoint",
+    "tier": "mnc"
+  },
+  {
+    "company": "Cobalt Robotics",
+    "source_type": "lever",
+    "token": "cobaltrobotics"
+  },
+  {
+    "company": "CoreWeave",
+    "source_type": "greenhouse",
+    "token": "coreweave",
+    "tier": "mnc"
+  },
+  {
+    "company": "Crusoe",
+    "source_type": "ashby",
+    "token": "crusoe"
+  },
+  {
+    "company": "Dandelion Energy",
+    "source_type": "ashby",
+    "token": "dandelion"
+  },
+  {
+    "company": "Dexory",
+    "source_type": "greenhouse",
+    "token": "dexory"
+  },
+  {
+    "company": "Diligent Robotics",
+    "source_type": "greenhouse",
+    "token": "diligentrobotics"
+  },
+  {
+    "company": "Dyna Robotics",
+    "source_type": "ashby",
+    "token": "dyna-robotics"
+  },
+  {
+    "company": "Eko Health",
+    "source_type": "lever",
+    "token": "ekohealth"
+  },
+  {
+    "company": "Electra.aero",
+    "source_type": "greenhouse",
+    "token": "electraaero"
+  },
+  {
+    "company": "Element Science",
+    "source_type": "greenhouse",
+    "token": "elementscience"
+  },
+  {
+    "company": "Eliyan",
+    "source_type": "lever",
+    "token": "eliyan"
+  },
+  {
+    "company": "Elroy Air",
+    "source_type": "lever",
+    "token": "elroyair"
+  },
+  {
+    "company": "Exowatt",
+    "source_type": "lever",
+    "token": "exowatt"
+  },
+  {
+    "company": "Extropic",
+    "source_type": "ashby",
+    "token": "extropic"
+  },
+  {
+    "company": "Fervo Energy",
+    "source_type": "greenhouse",
+    "token": "fervoenergy"
+  },
+  {
+    "company": "Field AI",
+    "source_type": "lever",
+    "token": "field-ai"
+  },
+  {
+    "company": "Formic",
+    "source_type": "greenhouse",
+    "token": "formic"
+  },
+  {
+    "company": "Foxglove",
+    "source_type": "ashby",
+    "token": "foxglove"
+  },
+  {
+    "company": "FuriosaAI",
+    "source_type": "greenhouse",
+    "token": "furiosaai"
+  },
+  {
+    "company": "Gecko Robotics",
+    "source_type": "ashby",
+    "token": "gecko-robotics"
+  },
+  {
+    "company": "Geotab",
+    "source_type": "greenhouse",
+    "token": "geotab",
+    "tier": "mnc"
+  },
+  {
+    "company": "Glydways",
+    "source_type": "greenhouse",
+    "token": "glydways"
+  },
+  {
+    "company": "Gravitics",
+    "source_type": "greenhouse",
+    "token": "graviticsinc"
+  },
+  {
+    "company": "Group14",
+    "source_type": "greenhouse",
+    "token": "group14"
+  },
+  {
+    "company": "Harbinger Motors",
+    "source_type": "greenhouse",
+    "token": "harbingermotors"
+  },
+  {
+    "company": "Helm.ai",
+    "source_type": "ashby",
+    "token": "helm-ai"
+  },
+  {
+    "company": "Hologram",
+    "source_type": "greenhouse",
+    "token": "hologram"
+  },
+  {
+    "company": "Hubble Network",
+    "source_type": "greenhouse",
+    "token": "hubblenetwork"
+  },
+  {
+    "company": "ICEYE",
+    "source_type": "ashby",
+    "token": "iceye"
+  },
+  {
+    "company": "Inspire Medical Systems",
+    "source_type": "greenhouse",
+    "token": "inspiremedicalsystemsinc",
+    "tier": "mnc"
+  },
+  {
+    "company": "Lambda",
+    "source_type": "ashby",
+    "token": "lambda"
+  },
+  {
+    "company": "Last Energy",
+    "source_type": "lever",
+    "token": "last-energy"
+  },
+  {
+    "company": "Life360",
+    "source_type": "greenhouse",
+    "token": "life360",
+    "tier": "mnc"
+  },
+  {
+    "company": "Lunar Energy",
+    "source_type": "greenhouse",
+    "token": "lunarenergy"
+  },
+  {
+    "company": "Machina Labs",
+    "source_type": "ashby",
+    "token": "machina-labs"
+  },
+  {
+    "company": "Markforged",
+    "source_type": "greenhouse",
+    "token": "markforged"
+  },
+  {
+    "company": "Matic Robots",
+    "source_type": "ashby",
+    "token": "maticrobots"
+  },
+  {
+    "company": "May Mobility",
+    "source_type": "greenhouse",
+    "token": "maymobility"
+  },
+  {
+    "company": "Mill",
+    "source_type": "greenhouse",
+    "token": "mill"
+  },
+  {
+    "company": "Moment Energy",
+    "source_type": "greenhouse",
+    "token": "momentenergy"
+  },
+  {
+    "company": "Morse Micro",
+    "source_type": "ashby",
+    "token": "morse-micro"
+  },
+  {
+    "company": "Motif Neurotech",
+    "source_type": "greenhouse",
+    "token": "motifneurotech"
+  },
+  {
+    "company": "Mujin",
+    "source_type": "lever",
+    "token": "mujininc"
+  },
+  {
+    "company": "Nanit",
+    "source_type": "greenhouse",
+    "token": "nanit"
+  },
+  {
+    "company": "Neptune Medical",
+    "source_type": "greenhouse",
+    "token": "neptunemedical"
+  },
+  {
+    "company": "Netradyne",
+    "source_type": "greenhouse",
+    "token": "netradyne"
+  },
+  {
+    "company": "Nimble Robotics",
+    "source_type": "greenhouse",
+    "token": "nimblerobotics"
+  },
+  {
+    "company": "Noah Medical",
+    "source_type": "greenhouse",
+    "token": "noahmedical"
+  },
+  {
+    "company": "Normal Computing",
+    "source_type": "ashby",
+    "token": "normalcomputing"
+  },
+  {
+    "company": "Northwood Space",
+    "source_type": "ashby",
+    "token": "northwoodspace"
+  },
+  {
+    "company": "Ouster",
+    "source_type": "ashby",
+    "token": "ouster"
+  },
+  {
+    "company": "Outrider",
+    "source_type": "greenhouse",
+    "token": "outrider"
+  },
+  {
+    "company": "Owl Labs",
+    "source_type": "greenhouse",
+    "token": "owllabs"
+  },
+  {
+    "company": "Oxa",
+    "source_type": "ashby",
+    "token": "oxa"
+  },
+  {
+    "company": "Parallel Systems",
+    "source_type": "greenhouse",
+    "token": "parallel"
+  },
+  {
+    "company": "Path Robotics",
+    "source_type": "greenhouse",
+    "token": "pathrobotics"
+  },
+  {
+    "company": "Penumbra",
+    "source_type": "lever",
+    "token": "penumbrainc",
+    "tier": "mnc"
+  },
+  {
+    "company": "Pickle Robot",
+    "source_type": "lever",
+    "token": "picklerobot"
+  },
+  {
+    "company": "Platform Science",
+    "source_type": "greenhouse",
+    "token": "platformscience"
+  },
+  {
+    "company": "Plume Design",
+    "source_type": "greenhouse",
+    "token": "plume"
+  },
+  {
+    "company": "Portal Space Systems",
+    "source_type": "greenhouse",
+    "token": "portalspacesystems"
+  },
+  {
+    "company": "Pulse Biosciences",
+    "source_type": "greenhouse",
+    "token": "pulsebiosciences"
+  },
+  {
+    "company": "Q-CTRL",
+    "source_type": "lever",
+    "token": "q-ctrl"
+  },
+  {
+    "company": "Quaise Energy",
+    "source_type": "greenhouse",
+    "token": "quaise"
+  },
+  {
+    "company": "Quilt",
+    "source_type": "greenhouse",
+    "token": "quilt"
+  },
+  {
+    "company": "Quindar",
+    "source_type": "ashby",
+    "token": "quindar"
+  },
+  {
+    "company": "Re:Build Manufacturing",
+    "source_type": "greenhouse",
+    "token": "rebuildmanufacturing"
+  },
+  {
+    "company": "Reflex Robotics",
+    "source_type": "ashby",
+    "token": "reflexrobotics"
+  },
+  {
+    "company": "Reliable Robotics",
+    "source_type": "ashby",
+    "token": "reliable-robotics"
+  },
+  {
+    "company": "Revel",
+    "source_type": "greenhouse",
+    "token": "revel"
+  },
+  {
+    "company": "RoboForce",
+    "source_type": "greenhouse",
+    "token": "roboforce"
+  },
+  {
+    "company": "Robust AI",
+    "source_type": "lever",
+    "token": "robust-ai"
+  },
+  {
+    "company": "Rondo Energy",
+    "source_type": "greenhouse",
+    "token": "rondoenergy"
+  },
+  {
+    "company": "Scout Motors",
+    "source_type": "greenhouse",
+    "token": "scoutmotors",
+    "tier": "mnc"
+  },
+  {
+    "company": "Sequel Med Tech",
+    "source_type": "lever",
+    "token": "sequel-med-tech"
+  },
+  {
+    "company": "Serve Robotics",
+    "source_type": "ashby",
+    "token": "serverobotics"
+  },
+  {
+    "company": "Seurat Technologies",
+    "source_type": "greenhouse",
+    "token": "seurat"
+  },
+  {
+    "company": "SimpliSafe",
+    "source_type": "greenhouse",
+    "token": "simplisafe"
+  },
+  {
+    "company": "Skip Mobility",
+    "source_type": "ashby",
+    "token": "skip"
+  },
+  {
+    "company": "Skylo",
+    "source_type": "ashby",
+    "token": "skylo"
+  },
+  {
+    "company": "Skyryse",
+    "source_type": "greenhouse",
+    "token": "skyryse"
+  },
+  {
+    "company": "SmartRent",
+    "source_type": "greenhouse",
+    "token": "smartrent"
+  },
+  {
+    "company": "Sofar Ocean",
+    "source_type": "ashby",
+    "token": "sofarocean"
+  },
+  {
+    "company": "Sonatus",
+    "source_type": "greenhouse",
+    "token": "sonatus"
+  },
+  {
+    "company": "Span",
+    "source_type": "ashby",
+    "token": "span"
+  },
+  {
+    "company": "Standard Bots",
+    "source_type": "ashby",
+    "token": "standardbots"
+  },
+  {
+    "company": "Tempo",
+    "source_type": "greenhouse",
+    "token": "tempo"
+  },
+  {
+    "company": "The Bot Company",
+    "source_type": "ashby",
+    "token": "thebotcompany"
+  },
+  {
+    "company": "Tonal",
+    "source_type": "ashby",
+    "token": "tonal"
+  },
+  {
+    "company": "Tovala",
+    "source_type": "lever",
+    "token": "tovala"
+  },
+  {
+    "company": "Tulip Interfaces",
+    "source_type": "greenhouse",
+    "token": "tulip"
+  },
+  {
+    "company": "Tutor Intelligence",
+    "source_type": "ashby",
+    "token": "tutor-intelligence"
+  },
+  {
+    "company": "Twelve",
+    "source_type": "ashby",
+    "token": "twelve"
+  },
+  {
+    "company": "Ubiquiti",
+    "source_type": "greenhouse",
+    "token": "ubiquiti",
+    "tier": "mnc"
+  },
+  {
+    "company": "Upscale AI",
+    "source_type": "lever",
+    "token": "upscale-ai"
+  },
+  {
+    "company": "Vast",
+    "source_type": "greenhouse",
+    "token": "vast"
+  },
+  {
+    "company": "Velo3D",
+    "source_type": "lever",
+    "token": "velo3d"
+  },
+  {
+    "company": "Wayve",
+    "source_type": "ashby",
+    "token": "wayve"
+  },
+  {
+    "company": "WeRide",
+    "source_type": "lever",
+    "token": "weride"
+  },
+  {
+    "company": "Whisper Aero",
+    "source_type": "greenhouse",
+    "token": "whisperaero"
+  },
+  {
+    "company": "Zwift",
+    "source_type": "greenhouse",
+    "token": "zwift"
+  },
+  {
+    "company": "indie Semiconductor",
+    "source_type": "greenhouse",
+    "token": "indiesemiconductor"
+  },
+  {
+    "company": "Aeye",
+    "source_type": "greenhouse",
+    "token": "aeyeinc"
+  },
+  {
+    "company": "Agtonomy",
+    "source_type": "lever",
+    "token": "agtonomy"
+  },
+  {
+    "company": "Amperesand",
+    "source_type": "greenhouse",
+    "token": "amperesand"
+  },
+  {
+    "company": "Arago",
+    "source_type": "ashby",
+    "token": "arago"
+  },
+  {
+    "company": "Astro Mechanica",
+    "source_type": "ashby",
+    "token": "astro-mechanica"
+  },
+  {
+    "company": "Avnos",
+    "source_type": "greenhouse",
+    "token": "avnos"
+  },
+  {
+    "company": "BYD",
+    "source_type": "greenhouse",
+    "token": "byd",
+    "tier": "mnc"
+  },
+  {
+    "company": "Bedrock Ocean",
+    "source_type": "ashby",
+    "token": "bedrockocean"
+  },
+  {
+    "company": "Brimstone",
+    "source_type": "ashby",
+    "token": "brimstone"
+  },
+  {
+    "company": "Buzz Solutions",
+    "source_type": "greenhouse",
+    "token": "buzzsolutions"
+  },
+  {
+    "company": "Captura",
+    "source_type": "greenhouse",
+    "token": "captura"
+  },
+  {
+    "company": "Cardiosense",
+    "source_type": "lever",
+    "token": "cardiosense"
+  },
+  {
+    "company": "Cellares",
+    "source_type": "lever",
+    "token": "cellares"
+  },
+  {
+    "company": "Charm Industrial",
+    "source_type": "lever",
+    "token": "charmindustrial"
+  },
+  {
+    "company": "DDN",
+    "source_type": "ashby",
+    "token": "ddn",
+    "tier": "mnc"
+  },
+  {
+    "company": "Electreon",
+    "source_type": "greenhouse",
+    "token": "electreon"
+  },
+  {
+    "company": "Element Biosciences",
+    "source_type": "greenhouse",
+    "token": "elementbiosciences"
+  },
+  {
+    "company": "Factorial Energy",
+    "source_type": "greenhouse",
+    "token": "factorialenergy"
+  },
+  {
+    "company": "Faraday Future",
+    "source_type": "greenhouse",
+    "token": "faradayfuture"
+  },
+  {
+    "company": "Fractile",
+    "source_type": "ashby",
+    "token": "fractile"
+  },
+  {
+    "company": "Gatik AI",
+    "source_type": "greenhouse",
+    "token": "gatikaiinc"
+  },
+  {
+    "company": "Gridware",
+    "source_type": "lever",
+    "token": "gridware"
+  },
+  {
+    "company": "H55",
+    "source_type": "ashby",
+    "token": "h55"
+  },
+  {
+    "company": "Halter",
+    "source_type": "ashby",
+    "token": "halter"
+  },
+  {
+    "company": "HeartFlow",
+    "source_type": "greenhouse",
+    "token": "heartflowinc"
+  },
+  {
+    "company": "Heron Power",
+    "source_type": "ashby",
+    "token": "heron-power"
+  },
+  {
+    "company": "Hyliion",
+    "source_type": "greenhouse",
+    "token": "hyliion"
+  },
+  {
+    "company": "Innatera",
+    "source_type": "ashby",
+    "token": "innatera"
+  },
+  {
+    "company": "Isar Aerospace",
+    "source_type": "greenhouse",
+    "token": "isaraerospace"
+  },
+  {
+    "company": "K2 Space",
+    "source_type": "greenhouse",
+    "token": "k2spacecorporation"
+  },
+  {
+    "company": "Kepler Communications",
+    "source_type": "lever",
+    "token": "kepler"
+  },
+  {
+    "company": "Lemurian Labs",
+    "source_type": "greenhouse",
+    "token": "lemurianlabs"
+  },
+  {
+    "company": "Lumafield",
+    "source_type": "lever",
+    "token": "lumafield"
+  },
+  {
+    "company": "Lumai",
+    "source_type": "ashby",
+    "token": "lumai"
+  },
+  {
+    "company": "Lumotive",
+    "source_type": "lever",
+    "token": "lumotive"
+  },
+  {
+    "company": "Mainspring Energy",
+    "source_type": "lever",
+    "token": "mainspringenergy"
+  },
+  {
+    "company": "Monumental",
+    "source_type": "ashby",
+    "token": "monumental"
+  },
+  {
+    "company": "Nabu Casa",
+    "source_type": "ashby",
+    "token": "nabucasa"
+  },
+  {
+    "company": "Near Space Labs",
+    "source_type": "greenhouse",
+    "token": "nearspacelabs"
+  },
+  {
+    "company": "Neurophos",
+    "source_type": "ashby",
+    "token": "neurophos"
+  },
+  {
+    "company": "Noon Energy",
+    "source_type": "greenhouse",
+    "token": "noonenergy"
+  },
+  {
+    "company": "Nudge",
+    "source_type": "ashby",
+    "token": "nudge"
+  },
+  {
+    "company": "Osaro",
+    "source_type": "lever",
+    "token": "osaro"
+  },
+  {
+    "company": "Peak Energy",
+    "source_type": "greenhouse",
+    "token": "peakenergy"
+  },
+  {
+    "company": "Pison",
+    "source_type": "lever",
+    "token": "pison"
+  },
+  {
+    "company": "Plaud",
+    "source_type": "ashby",
+    "token": "plaud"
+  },
+  {
+    "company": "Pronto",
+    "source_type": "greenhouse",
+    "token": "pronto"
+  },
+  {
+    "company": "Q.ANT",
+    "source_type": "ashby",
+    "token": "qant"
+  },
+  {
+    "company": "Quadric",
+    "source_type": "ashby",
+    "token": "quadric"
+  },
+  {
+    "company": "Reach Power",
+    "source_type": "lever",
+    "token": "reachpower"
+  },
+  {
+    "company": "Rendezvous Robotics",
+    "source_type": "greenhouse",
+    "token": "rendezvousrobotics"
+  },
+  {
+    "company": "RobCo",
+    "source_type": "ashby",
+    "token": "robco"
+  },
+  {
+    "company": "Salience Labs",
+    "source_type": "ashby",
+    "token": "salience-labs"
+  },
+  {
+    "company": "Seer",
+    "source_type": "greenhouse",
+    "token": "seer"
+  },
+  {
+    "company": "Sereact",
+    "source_type": "ashby",
+    "token": "sereact"
+  },
+  {
+    "company": "Sesame",
+    "source_type": "ashby",
+    "token": "sesame"
+  },
+  {
+    "company": "Seyond",
+    "source_type": "greenhouse",
+    "token": "seyond"
+  },
+  {
+    "company": "Singular Genomics",
+    "source_type": "greenhouse",
+    "token": "singulargenomics"
+  },
+  {
+    "company": "Submer",
+    "source_type": "greenhouse",
+    "token": "submer"
+  },
+  {
+    "company": "Subsense",
+    "source_type": "lever",
+    "token": "subsense"
+  },
+  {
+    "company": "Substrate",
+    "source_type": "ashby",
+    "token": "substrate"
+  },
+  {
+    "company": "Swift Solar",
+    "source_type": "greenhouse",
+    "token": "swiftsolar"
+  },
+  {
+    "company": "Tandem PV",
+    "source_type": "ashby",
+    "token": "tandempv"
+  },
+  {
+    "company": "Tensordyne",
+    "source_type": "greenhouse",
+    "token": "tensordyne"
+  },
+  {
+    "company": "Tomorrow.io",
+    "source_type": "greenhouse",
+    "token": "tomorrow"
+  },
+  {
+    "company": "Tonies",
+    "source_type": "ashby",
+    "token": "tonies"
+  },
+  {
+    "company": "Toradex",
+    "source_type": "greenhouse",
+    "token": "toradex"
+  },
+  {
+    "company": "Trilobio",
+    "source_type": "ashby",
+    "token": "trilobio"
+  },
+  {
+    "company": "Ultima Genomics",
+    "source_type": "greenhouse",
+    "token": "ultimagenomics"
+  },
+  {
+    "company": "Vay",
+    "source_type": "greenhouse",
+    "token": "vay"
+  },
+  {
+    "company": "Vertical Aerospace",
+    "source_type": "ashby",
+    "token": "vertical-aerospace"
+  },
+  {
+    "company": "Visby Medical",
+    "source_type": "lever",
+    "token": "visby"
+  },
+  {
+    "company": "Voltus",
+    "source_type": "lever",
+    "token": "voltus"
+  },
+  {
+    "company": "Vsora",
+    "source_type": "ashby",
+    "token": "vsora"
+  },
+  {
+    "company": "WindBorne Systems",
+    "source_type": "ashby",
+    "token": "windborne-systems"
+  },
+  {
+    "company": "Xos",
+    "source_type": "greenhouse",
+    "token": "xosinc"
+  },
+  {
+    "company": "Xscape Photonics",
+    "source_type": "greenhouse",
+    "token": "xscapephotonicsinc"
+  },
+  {
+    "company": "AiFi",
+    "source_type": "lever",
+    "token": "aifi"
+  },
+  {
+    "company": "Alljoined",
+    "source_type": "ashby",
+    "token": "alljoined"
+  },
+  {
+    "company": "Ansa Biotechnologies",
+    "source_type": "greenhouse",
+    "token": "ansabiotechnologies"
+  },
+  {
+    "company": "Avride",
+    "source_type": "greenhouse",
+    "token": "avride"
+  },
+  {
+    "company": "Blue Energy",
+    "source_type": "ashby",
+    "token": "blue-energy"
+  },
+  {
+    "company": "Contoro",
+    "source_type": "ashby",
+    "token": "contoro"
+  },
+  {
+    "company": "Coram AI",
+    "source_type": "ashby",
+    "token": "coram-ai"
+  },
+  {
+    "company": "Corvus Robotics",
+    "source_type": "greenhouse",
+    "token": "corvusrobotics"
+  },
+  {
+    "company": "Culture Biosciences",
+    "source_type": "greenhouse",
+    "token": "culturebiosciences"
+  },
+  {
+    "company": "Cyclic Materials",
+    "source_type": "greenhouse",
+    "token": "cyclicmaterialsinc"
+  },
+  {
+    "company": "Deep Fission",
+    "source_type": "greenhouse",
+    "token": "deepfissioninc"
+  },
+  {
+    "company": "Dexmate",
+    "source_type": "ashby",
+    "token": "dexmate"
+  },
+  {
+    "company": "Fourth Power",
+    "source_type": "ashby",
+    "token": "fourth-power"
+  },
+  {
+    "company": "Gather AI",
+    "source_type": "greenhouse",
+    "token": "gatherai"
+  },
+  {
+    "company": "General Matter",
+    "source_type": "greenhouse",
+    "token": "generalmatter"
+  },
+  {
+    "company": "Generalist AI",
+    "source_type": "ashby",
+    "token": "generalist"
+  },
+  {
+    "company": "HEVO",
+    "source_type": "lever",
+    "token": "hevo"
+  },
+  {
+    "company": "IAR Systems",
+    "source_type": "greenhouse",
+    "token": "iar-systems"
+  },
+  {
+    "company": "Inertia Enterprises",
+    "source_type": "ashby",
+    "token": "inertia"
+  },
+  {
+    "company": "Level Zero Health",
+    "source_type": "lever",
+    "token": "level-zero-health"
+  },
+  {
+    "company": "Lumana",
+    "source_type": "ashby",
+    "token": "lumana"
+  },
+  {
+    "company": "Maybell Quantum",
+    "source_type": "greenhouse",
+    "token": "maybellquantum"
+  },
+  {
+    "company": "Neko Health",
+    "source_type": "ashby",
+    "token": "neko-health"
+  },
+  {
+    "company": "Niantic Spatial",
+    "source_type": "ashby",
+    "token": "niantic-spatial"
+  },
+  {
+    "company": "Pacific Fusion",
+    "source_type": "greenhouse",
+    "token": "pacificfusion"
+  },
+  {
+    "company": "Piramidal",
+    "source_type": "greenhouse",
+    "token": "piramidalinc"
+  },
+  {
+    "company": "Prenuvo",
+    "source_type": "greenhouse",
+    "token": "prenuvo"
+  },
+  {
+    "company": "Promise Robotics",
+    "source_type": "lever",
+    "token": "promiserobotics"
+  },
+  {
+    "company": "Proxima Fusion",
+    "source_type": "ashby",
+    "token": "proxima-fusion"
+  },
+  {
+    "company": "QuEra Computing",
+    "source_type": "greenhouse",
+    "token": "queracomputinginc"
+  },
+  {
+    "company": "Rapid AI",
+    "source_type": "lever",
+    "token": "rapidai"
+  },
+  {
+    "company": "Reframe Systems",
+    "source_type": "ashby",
+    "token": "reframesystems"
+  },
+  {
+    "company": "Sirona Medical",
+    "source_type": "greenhouse",
+    "token": "sironamedical"
+  },
+  {
+    "company": "Standard Nuclear",
+    "source_type": "greenhouse",
+    "token": "standardnuclearinc"
+  },
+  {
+    "company": "Starfish Neuroscience",
+    "source_type": "greenhouse",
+    "token": "starfishneuroscience"
+  },
+  {
+    "company": "Sunday Robotics",
+    "source_type": "ashby",
+    "token": "sunday"
+  },
+  {
+    "company": "Synthego",
+    "source_type": "lever",
+    "token": "synthego"
+  },
+  {
+    "company": "Twist Bioscience",
+    "source_type": "greenhouse",
+    "token": "twistbioscience"
+  },
+  {
+    "company": "Unchained Labs",
+    "source_type": "greenhouse",
+    "token": "unchainedlabs"
+  },
+  {
+    "company": "Volta Labs",
+    "source_type": "lever",
+    "token": "voltalabs"
+  },
+  {
+    "company": "Xcimer Energy",
+    "source_type": "lever",
+    "token": "xcimer"
+  },
+  {
+    "company": "Zurich Instruments",
+    "source_type": "lever",
+    "token": "zurichinstruments"
   }
 ]
